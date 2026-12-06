@@ -15,6 +15,7 @@ import { plannerRouter } from './planner.ts';
 import { bgRouter } from './bg.ts';
 import { tailscalePublicRouter, tailscaleRouter } from './tailscale.ts';
 import { setupRouter } from './setup.ts';
+import { updateRouter } from './update.ts';
 
 const app = express();
 app.disable('x-powered-by');
@@ -33,8 +34,9 @@ app.use((_req, res, next) => {
 
 app.use(express.json({ limit: '1mb' }));
 
-// 앱 버전 (로그인 없이) — 설정 › 정보, 나중에 자동 업데이트가 최신 릴리스와 비교한다.
+// 앱 버전 (로그인 없이) — 설정 › 정보. 업데이트 중인 화면이 새 버전이 떴는지 이것으로 본다 (src/update.ts).
 app.get('/api/version', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.json({ name: config.appName, version: config.version, repo: config.releaseRepo, platform: process.platform });
 });
 
@@ -48,6 +50,7 @@ app.use('/api/auth', authRouter());
 app.use('/api/tailscale/public', tailscalePublicRouter());
 app.use('/api/tailscale', requireAuth, tailscaleRouter());
 app.use('/api/setup', requireAuth, setupRouter());
+app.use('/api/update', requireAuth, updateRouter()); // 자동 업데이트 (GitHub 릴리스)
 app.use('/api/pc', requireAuth, pcRouter());
 app.use('/api/claude', requireAuth, claudeRouter());
 app.use('/api/prefs/session-icons', requireAuth, sessionIconsRouter()); // 세션 아이콘으로 올린 그림

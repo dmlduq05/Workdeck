@@ -109,6 +109,8 @@ type RegistryEntry = {
 
 const runs = new Map<string, Run>();
 const pending = new Map<string, Pending>();
+// 자동 업데이트(update.ts)가 확인한다: 이 서버가 띄운 Claude 가 일하는 중이거나 승인·질문을 기다리는 세션 수
+export const busyRunCount = () => [...runs.values()].filter((r) => r.busy || [...pending.values()].some((p) => p.runId === r.id)).length;
 const clients = new Set<Response>();
 const registryDir = path.join(os.homedir(), '.claude', 'sessions');
 const uploadDir = path.join(config.dataDir, 'uploads');

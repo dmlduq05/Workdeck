@@ -40,7 +40,8 @@ const RULES = [
   ['.row[data-push="setup"] > .row-icon', 'rocket'],
   ['.row[data-push="tailscale"] > .row-icon', 'link'],
   ['#pair-admin-row > .row-icon', 'phone'],
-  ['#about-info .row-icon', 'logo'],
+  ['#about-info > .row > .row-icon', 'logo'],
+  ['#update-slot .row-icon', 'rocket'], // 업데이트 줄 (js/update.js)
   ['.row[data-push="appearance"] > .row-icon', 'palette'],
   ['.row[data-push="sounds"] > .row-icon', 'bell'],
   ['.row[data-push="shortcuts"] > .row-icon', 'keyboard'],

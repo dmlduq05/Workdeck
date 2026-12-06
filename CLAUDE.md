@@ -20,7 +20,7 @@
 - 버전은 `package.json` 의 `version` 하나. 릴리스 저장소는 `src/config.ts` 의 `releaseRepo` 한 곳.
 - 셸 스크립트(`*.sh`, `*.command`)는 LF·bash 3.2 문법(macOS 기본 bash). PowerShell(`*.ps1`)은 UTF-8 **BOM** + CRLF (Windows PowerShell 5.1 이 한글을 읽게). `.gitattributes` 참고.
 - 온보딩 팝업(`public/js/onboard.js`): Claude Code 설치 → 앱 안 로그인(`claude auth login`) → 폰 연결 → 완료. 서버는 `src/setup.ts` 의 `/api/setup/*`.
-- 나중에 붙을 것: 자동 업데이트(`/api/version`, 더보기 › 정보의 `#update-slot`, 설치 프로그램의 `node_modules/.workdeck-lock` 해시로 `npm ci`).
+- 자동 업데이트(`src/update.ts`·`update-helper.mjs`·`unzip.ts`, 화면 `public/js/update.js`)는 GitHub 릴리스의 `Workdeck-vX.Y.Z.zip` 을 받아 바꿔 끼운다 → `docs/update.md`. `data/`·`share/` 는 절대 건드리지 않는다. 도우미(`update-helper.mjs`)는 Node 기본 모듈만 쓴다 (설치 파일을 바꾸는 동안 돈다).
 
 ## 검사
 
@@ -30,6 +30,18 @@ for f in public/js/*.js; do node --check "$f"; done
 bash -n install.sh start.sh 설치.command 제거.command
 powershell -Command "[ScriptBlock]::Create((Get-Content -Raw -Encoding UTF8 install.ps1))"   # start.ps1 도
 ```
+
+## 릴리스 내기
+
+```bash
+node tools/release.mjs 1.1.0 --dry-run          # 먼저 연습: dist/Workdeck-v1.1.0.zip 만 만들고 할 일을 보여 준다
+node tools/release.mjs 1.1.0 --notes notes.md   # 버전 올리기 + CHANGELOG + 커밋·태그 + zip + push + GitHub 릴리스(sha256) + 파일 올리기
+```
+
+- main 에서, git 이 깨끗할 때. 바뀐 점(`notes.md`)은 사용자가 업데이트 팝업에서 읽는다 — 쉬운 말로, 마크다운.
+- 토큰은 `GITHUB_TOKEN` 또는 git 에 저장된 github.com 로그인. 사용자가 시키지 않으면 실제 릴리스(push·공개)는 하지 않는다.
+- zip 은 git 에 올라간 파일만 담는다 → 새 파일은 커밋해야 들어간다. 맥 스크립트는 0755 + LF 로 넣는다.
+- 업데이트 시험은 GitHub 없이 가짜 릴리스 주소(`WD_UPDATE_FEED`)로 → `docs/update.md` "시험".
 
 ## 테스트 서버 (실제 데이터·실제 서버를 건드리지 않게)
 

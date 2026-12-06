@@ -2,6 +2,7 @@
 import { $, $$, el, icon, iconButton, api, toast, toastError, confirmSheet, fmt, M } from './core.js';
 import { registerView, setHeader } from './nav.js';
 import { renderPushSettings } from './push.js';
+import { refreshUpdateRow } from './update.js';
 
 /* ---------- 상태 ---------- */
 
@@ -201,7 +202,7 @@ async function power(action) {
 
 /* ---------- 더보기 ---------- */
 
-// 정보: 앱 이름·버전 (GET /api/version). 자동 업데이트가 생기면 이 칸에 "새 버전" 줄이 붙는다 (#update-slot).
+// 정보: 앱 이름·버전 (GET /api/version). 그 아래 #update-slot 에 업데이트 줄 (js/update.js).
 async function renderAbout() {
   const box = $('#about-info');
   if (!box) return;
@@ -218,6 +219,7 @@ registerView('more', {
   enter() {
     renderPushSettings();
     renderAbout();
+    refreshUpdateRow();
   },
 });
 

@@ -7,7 +7,7 @@
 
 | 메서드 · 경로 | 설명 |
 |---|---|
-| `GET /api/version` | `{name, version, repo, platform}` — 로그인 없이. 정보 화면·자동 업데이트가 쓴다 |
+| `GET /api/version` | `{name, version, repo, platform}` — 로그인 없이, 저장 안 함. 정보 화면·업데이트 중인 화면(새 버전이 떴는지)이 쓴다 |
 | `GET /local-login?k=<열쇠>` | 이 컴퓨터(127.0.0.1 직접 접속)에서만. 맞으면 1년 쿠키 + `/` 로, 아니면 403 |
 | `GET /pair-admin` · `GET /api/pair-admin/state` · `POST /api/pair-admin/token` · `POST /api/pair-admin/decide {id, allow}` · `POST /api/pair-admin/serve` | 기기 연결 컴퓨터 화면 (127.0.0.1 직접 접속 + 같은 Origin 만) |
 | `GET /pair?t=` · `POST /api/pair/start {t}` · `GET /api/pair/status?id&secret` | 기기 연결 폰 쪽 (tailnet 기기만) |
@@ -34,6 +34,17 @@
 | `POST /claude-login/code {code}` | 로그인 페이지에 나온 코드를 프로세스 입력으로 보낸다 (`waiting` 일 때만, 400 = 형식 오류, 409 = 진행 중인 로그인 없음) |
 | `POST /claude-login/cancel` | 진행 중인 로그인을 끝낸다 (프로세스 종료) |
 | `POST /claude-login-window` | 예전 방식: 컴퓨터 화면에 Claude 로그인 창(PowerShell / 터미널)을 띄운다 (15초 간격) `{ok, message}` |
+
+## 자동 업데이트 `/api/update` 🔒
+
+자세히: [update.md](update.md)
+
+| | |
+|---|---|
+| `GET /` · `GET /?force=1` | `{current, available, latest:{version,name,notes,publishedAt,url,size,hasAsset}\|null, checkedAt, error:''\|'offline'\|'rate-limit'\|'http N', blocked:''\|이유, job, last}` — 1시간 지났으면 GitHub 에 묻는다. `force` = [지금 확인] (30초 간격) |
+| `GET /job` | `{current, job, last}` — 진행 상황만 (GitHub 에 묻지 않음). `job = {id, from, to, phase: waiting\|downloading\|checking\|preparing\|restarting\|error, pct, busy, error}`, `last` = `data/update/state.json` |
+| `POST /apply {version, whenIdle?}` | 시작. Claude 가 일하는 중이면 `409 {error:'busy', busy}` — `whenIdle: true` 면 끝날 때까지 기다렸다가 한다. 개발용 폴더·릴리스 파일 없음 등은 400 |
+| `POST /cancel` | 기다리는 중·받는 중이면 멈춘다 (바꿔 끼우기 시작 뒤엔 못 멈춤) |
 
 ## Claude `/api/claude` 🔒
 

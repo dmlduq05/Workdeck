@@ -1,0 +1,58 @@
+/* 자동 업데이트 팝업 (js/update.js) — 가운데 카드 + 픽셀 Claude 스티커 */
+.upd-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: calc(var(--safe-t, 0px) + 16px) 18px calc(var(--safe-b, 0px) + 16px); background: rgba(0, 0, 0, 0); transition: background .22s; }
+.upd-backdrop.open { background: rgba(0, 0, 0, .42); }
+.upd-card {
+  position: relative; overflow: hidden; width: 100%; max-width: 400px; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 22px 20px 18px; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow-lg); text-align: center;
+  opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .22s, transform .28s cubic-bezier(.2, 1.3, .4, 1);
+}
+.upd-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 120px; background: radial-gradient(70% 100% at 50% 0%, var(--accent-soft), transparent 75%); pointer-events: none; }
+.upd-backdrop.open .upd-card { opacity: 1; transform: none; }
+.upd-art { position: relative; width: 104px; height: 104px; display: grid; place-items: center; flex: none; margin-top: 2px; }
+.upd-art::after { content: ''; position: absolute; bottom: 4px; width: 64px; height: 10px; border-radius: 50%; background: var(--text); opacity: .08; }
+.upd-sticker { position: relative; z-index: 1; width: 96px; height: 96px; image-rendering: pixelated; -webkit-user-drag: none; user-select: none; }
+.upd-sticker.hop { animation: upd-hop 1.6s ease-in-out infinite; }
+.upd-sticker.wobble { animation: upd-wobble 1.2s ease-in-out infinite; }
+.upd-sticker.doze { animation: upd-doze 2.4s ease-in-out infinite; }
+@keyframes upd-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } 45% { transform: translateY(0) scale(1.04, .96); } }
+@keyframes upd-wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes upd-doze { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(2px) scale(1.03, .97); } }
+.upd-title { position: relative; margin: 2px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
+.upd-ver { display: block; color: var(--accent); }
+.upd-sub { margin: -2px 0 0; color: var(--text-2); font-size: 14.5px; line-height: 1.5; word-break: keep-all; }
+.upd-note { margin: 0; width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); color: var(--text-2); font-size: 13.5px; line-height: 1.5; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.upd-note.mono { font: 12.5px/1.5 var(--mono); max-height: 120px; overflow: auto; }
+.upd-actions { display: flex; gap: 8px; width: 100%; margin-top: 6px; }
+.upd-actions .btn { flex: 1; min-height: 50px; }
+
+/* 바뀐 점 (접기) */
+.upd-notes { width: 100%; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface-2); text-align: left; }
+.upd-notes-toggle { display: flex; align-items: center; gap: 6px; width: 100%; padding: 11px 14px; font-weight: 700; font-size: 14px; color: var(--text-2); }
+.upd-notes-toggle span { flex: 1; text-align: left; }
+.upd-notes-toggle .chev { width: 16px; height: 16px; transform: rotate(90deg); transition: transform .2s; }
+.upd-notes.open .upd-notes-toggle .chev { transform: rotate(-90deg); }
+.upd-notes-body { display: none; padding: 0 14px 12px; max-height: min(38vh, 300px); overflow: auto; font-size: 14px; line-height: 1.55; overscroll-behavior: contain; }
+.upd-notes.open .upd-notes-body { display: block; }
+.upd-notes-body > :first-child { margin-top: 0; }
+.upd-notes-body > :last-child { margin-bottom: 0; }
+
+/* 진행 막대 */
+.upd-bar { position: relative; width: 100%; height: 10px; border-radius: 5px; overflow: hidden; background: var(--surface-2); margin-top: 6px; }
+.upd-bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; background: var(--accent); transition: width .4s ease-out; background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255, 255, 255, .22) 6px 12px); background-size: 34px 100%; animation: upd-stripe 1s linear infinite; }
+.upd-bar.indet i { width: 36%; animation: upd-slide 1.3s ease-in-out infinite, upd-stripe 1s linear infinite; }
+@keyframes upd-stripe { to { background-position: 34px 0; } }
+@keyframes upd-slide { 0% { left: -36%; } 100% { left: 100%; } }
+.upd-pct { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* 축하 꽃가루 */
+.upd-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.upd-confetti i { position: absolute; top: -12px; left: var(--x); width: 7px; height: 11px; border-radius: 2px; background: hsl(var(--h) 85% 62%); opacity: 0; animation: upd-fall 2.4s var(--d) ease-in forwards; }
+@keyframes upd-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(330px) rotate(540deg); } }
+
+/* 더보기 › 정보 줄 */
+.upd-row .btn.sm { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .upd-sticker, .upd-bar i, .upd-confetti i { animation: none !important; }
+  .upd-confetti { display: none; }
+}
