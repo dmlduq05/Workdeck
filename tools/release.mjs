@@ -58,7 +58,7 @@ const cmp = (a, b) => {
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
   return 0;
 };
-if (cmp(version, pkg.version) <= 0 && !(dryRun && flag('--same'))) die(`새 버전(${version})이 지금 버전(${pkg.version})보다 높아야 합니다.`);
+if (cmp(version, pkg.version) < 0 || (cmp(version, pkg.version) === 0 && !flag('--same'))) die(`새 버전(${version})이 지금 버전(${pkg.version})보다 높아야 합니다.`);
 const tag = 'v' + version;
 const assetName = `Workdeck-${tag}.zip`;
 
