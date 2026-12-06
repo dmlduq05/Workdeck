@@ -64,6 +64,7 @@ Workdeck 은 사용자의 컴퓨터(Windows·macOS)에서 도는 작은 Node 서
 | `prefs.ts` · `session-icons.ts` · `bg.ts` | 기기끼리 같이 쓰는 설정 · 세션 아이콘 그림 · 화면 꾸미기 배경 그림 |
 | `ffmpeg.ts` | ffmpeg 를 찾아 PATH 에 넣는다 (선택, 영상 첨부용) |
 | `audit.ts` | 감사 로그 `data/audit.log` |
+| `update.ts` · `update-helper.mjs` · `unzip.ts` | 자동 업데이트: GitHub 릴리스 확인·받기·검사·풀기, 서버와 따로 도는 도우미가 바꿔 끼우고 다시 켜고 안 되면 되돌린다 → [update.md](update.md) |
 
 ## 화면 (`public/`)
 
@@ -84,11 +85,11 @@ Workdeck 은 사용자의 컴퓨터(Windows·macOS)에서 도는 작은 Node 서
 - `<html data-platform>` 은 `/api/version`(로그인 전)·`/api/claude/config` 의 `platform` 으로 정해지고, 화면 글의 "PC"/"맥" 은 `M()` 로 고른다.
 - 첫 로그인 때 `setup.js onboard()` 가 앱 소개(4장) → **온보딩 팝업**(`onboard.js openOnboarding`)을 연다. 그 뒤에도 Claude 설치·로그인이 빠져 있으면 팝업을 연다. "나중에"는 기기마다 하루(`localStorage.onboardLater`). 오류 카드의 설치·로그인 버튼(`installSheet`/`loginSheet`)과 Claude 목록 안내 띠도 팝업의 그 단계를 연다.
 - 앱 안 로그인: 요청이 컴퓨터 자신에서 왔으면(`isPcLocal`) `claude auth login` 이 컴퓨터 브라우저를 열게 두고(같은 컴퓨터라 콜백으로 저절로 끝남), 다른 기기면 `BROWSER` 를 막고 주소를 그 기기에 보여 준 뒤 받은 코드를 프로세스 stdin 에 쓴다. 어느 쪽이든 4초마다 `claude auth status` 로 끝났는지 본다. 화면은 1.5초 폴링 — 팝업을 닫았다 열어도 진행 중인 설치·로그인을 이어서 보여 준다.
-- 더보기 › 정보의 `#update-slot` 은 자동 업데이트가 "새 버전" 줄을 넣을 자리다.
+- 자동 업데이트 팝업·더보기 › 정보의 `#update-slot` 줄: `update.js`, `css/update.css` → [update.md](update.md). 온보딩 팝업이 떠 있으면 닫힌 뒤에 뜬다.
 
 ## 데이터 (`data/`, git 제외)
 
-`credentials.json`(패스키) · `sessions.json`(로그인 토큰 해시) · `local-key.txt`(바로 가기 열쇠, 권한 600) · `origin.txt`(고정 접속 주소) · `prefs.json` · `planner.json` · `news/` · `push-subs.json` · `vapid.json` · `own-sessions.json` · `uploads/`(첨부, 7일) · `imgcache/` · `session-icons/` · `bg/` · `usage-cache-v2.json` · `rate-limits.json` · `keep-awake.json` · `audit.log` · `server.log` · `service.log`
+`credentials.json`(패스키) · `sessions.json`(로그인 토큰 해시) · `local-key.txt`(바로 가기 열쇠, 권한 600) · `origin.txt`(고정 접속 주소) · `prefs.json` · `planner.json` · `news/` · `push-subs.json` · `vapid.json` · `own-sessions.json` · `uploads/`(첨부, 7일) · `imgcache/` · `session-icons/` · `bg/` · `usage-cache-v2.json` · `rate-limits.json` · `keep-awake.json` · `audit.log` · `server.log` · `service.log` · `update/`(업데이트: `check.json` 확인 결과 · `state.json` 지난 결과 · `backup/` 직전 설치 · `helper.log`)
 
 ## 설치 위치
 
@@ -99,3 +100,4 @@ Workdeck 은 사용자의 컴퓨터(Windows·macOS)에서 도는 작은 Node 서
 | 이 컴퓨터에서 열기 | 바탕 화면·시작 메뉴 `Workdeck.lnk` (Chrome 있으면 Chrome, 없으면 Edge `--app`) | `~/Applications/Workdeck.app` (osacompile, Chrome `--app` 또는 기본 브라우저) + 데스크탑 별칭 |
 
 설치 프로그램은 다시 실행해도 안전하다 — `data`·`share` 는 그대로 두고 프로그램 파일만 바꾸며, `package-lock.json` 이 바뀌었을 때만 `npm ci` 한다 (`node_modules/.workdeck-lock`).
+자동 업데이트도 같은 자리를 바꿔 끼운다 ([update.md](update.md)). 서비스로 뜰 때 `start.ps1`/`start.sh` 가 `WD_SERVICE=task`/`launchd` 를 넣어 업데이트가 다시 켜는 방법을 안다.

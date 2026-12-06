@@ -103,6 +103,8 @@ fi
 # Tailscale 이 늦게 연결돼도(로그인 직후 등) 연결되는 대로 serve 를 확인한다.
 # 아직 https 주소가 없던 상태에서 처음 연결되면 주소를 고정하고 서버를 다시 띄운다 (launchd 가 KeepAlive 로 다시 켠다).
 log "서비스 시작 ($WD_ORIGIN)"
+# 자동 업데이트(src/update.ts)가 이걸 보고 launchctl kickstart -k 로 새 버전을 띄운다
+export WD_SERVICE=launchd
 SERVER_PID=$$
 (
   for _ in $(seq 1 200); do

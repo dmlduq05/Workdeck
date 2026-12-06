@@ -113,6 +113,8 @@ foreach ($c in @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorActio
 
 Log "로그온 감지 · 서비스 시작 (포트 $Port)"
 $env:WD_ORIGIN = Resolve-Origin
+# 자동 업데이트(src/update.ts)가 이걸 보고 작업 스케줄러 "Workdeck" 을 다시 시작해 새 버전을 띄운다
+$env:WD_SERVICE = 'task'
 $tailnetReady = $false
 $serveReady = $false
 $log = Join-Path $PSScriptRoot 'data\server.log'

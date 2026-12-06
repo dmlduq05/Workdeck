@@ -11,6 +11,7 @@ import './usage.js';
 import { initPush, enablePush, shouldOfferPush } from './push.js';
 import { openGuideOverlay } from './tailscale.js';
 import { onboard } from './setup.js';
+import { initUpdate } from './update.js';
 import { initAppearance } from './appearance.js';
 import { initSprites } from './sprites.js';
 import { initSidebar } from './sidebar.js';
@@ -161,6 +162,8 @@ async function enterApp() {
     else if (tab) openTab(tab, qs);
     // 처음이거나 Claude 설치·로그인이 빠졌으면 온보딩 팝업부터 (setup.js onboard → onboard.js, 마지막 단계에 알림 켜기도 있다)
     else onboard().then((shown) => shown || offerPush());
+    // 새 버전이 있으면 알림 팝업 (소개·도우미·다른 시트가 닫힌 뒤). 업데이트 뒤 다시 열렸으면 축하 팝업.
+    initUpdate();
   }
 }
 
