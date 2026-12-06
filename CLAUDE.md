@@ -19,7 +19,8 @@
 - 새 API 는 `requireAuth` 뒤에 붙인다. 공개 예외는 `/api/version`, 페어링·local-login 처럼 자체 검사가 있는 것뿐.
 - 버전은 `package.json` 의 `version` 하나. 릴리스 저장소는 `src/config.ts` 의 `releaseRepo` 한 곳.
 - 셸 스크립트(`*.sh`, `*.command`)는 LF·bash 3.2 문법(macOS 기본 bash). PowerShell(`*.ps1`)은 UTF-8 **BOM** + CRLF (Windows PowerShell 5.1 이 한글을 읽게). `.gitattributes` 참고.
-- 나중에 붙을 것: 앱 안 온보딩 팝업(Claude 설치·로그인 — `/api/setup/*` 와 `setup.js onboard()` 자리), 자동 업데이트(`/api/version`, 더보기 › 정보의 `#update-slot`, 설치 프로그램의 `node_modules/.workdeck-lock` 해시로 `npm ci`).
+- 온보딩 팝업(`public/js/onboard.js`): Claude Code 설치 → 앱 안 로그인(`claude auth login`) → 폰 연결 → 완료. 서버는 `src/setup.ts` 의 `/api/setup/*`.
+- 나중에 붙을 것: 자동 업데이트(`/api/version`, 더보기 › 정보의 `#update-slot`, 설치 프로그램의 `node_modules/.workdeck-lock` 해시로 `npm ci`).
 
 ## 검사
 
@@ -39,7 +40,8 @@ WD_PORT=8820 WD_ORIGIN=http://localhost:8820 WD_DATA_DIR=<임시>/data WD_SHARE_
 
 - 로그인: `<임시>/data/sessions.json` 에 `{ "<토큰의 sha256 base64url>": <만료 ms> }`, `credentials.json` 에 가짜 기기 하나(`[{"id":"x","publicKey":"x","counter":0,"name":"test","createdAt":"2026-01-01"}]`)를 넣고 쿠키 `wd_session=<토큰>` (토큰은 `-` 로 시작하지 않게).
 - 바로 가기 로그인: `GET http://127.0.0.1:8820/local-login?k=<data/local-key.txt>` → 302 + 쿠키. `X-Forwarded-For` 나 다른 `Host` 면 403.
-- 오류 안내 카드·시작 도우미 모양만 보려면 `WD_FAKE_SETUP=nologin` (`noclaude`·`limit`·`network`) — Claude 를 부르지 않는다.
+- 오류 안내 카드·시작 도우미·온보딩 팝업 모양만 보려면 `WD_FAKE_SETUP=nologin` (`noclaude`·`installfail`·`limit`·`network`) — Claude 를 부르지 않고 설치·로그인을 흉내 낸다 (로그인 코드 `bad…` = 실패).
+- 진짜 로그인 흐름(`claude auth login` 주소·코드·취소)을 시험할 때는 **반드시** `WD_CLAUDE_CONFIG_DIR=<임시 폴더>` 로 띄운다 — 개발 PC 의 진짜 Claude 로그인을 건드리지 않는다. 폰처럼 보이게 하려면 요청에 `X-Forwarded-For` 를 붙인다 (안 붙이면 컴퓨터 브라우저가 열린다).
 - 화면 점검은 Playwright(Chrome·WebKit)로 390×844 · 1440×900, 라이트·다크. 콘솔 오류가 없어야 한다. 실제 대화는 읽기만 하고 보내지 않는다.
 - 설치 프로그램은 개발 PC 에서 실행하지 않는다 (자동 실행·바로 가기를 등록한다). 문법 검사만.
 

@@ -27,9 +27,13 @@
 
 | | |
 |---|---|
-| `GET /status` | `{node:{version,ok}, claude:{installed,path,version}, login:{loggedIn,method,email}, tailscale:{installed,running,https,origin,tailnet}, news:{configured}, platform, machine}` |
-| `GET /claude-install` · `POST /claude-install` | Claude Code 설치 작업 상태 `{state: idle\|running\|done\|failed, log[]}` / 시작 (30초 간격) |
-| `POST /claude-login` | 컴퓨터 화면에 Claude 로그인 창을 띄운다 (15초 간격) `{ok, message}` |
+| `GET /status` | `{node:{version,ok}, claude:{installed,path,version}, login:{loggedIn,method,email,plan}, tailscale:{installed,running,https,origin,tailnet}, news:{configured}, platform, machine, here}` — `here`: 이 요청이 컴퓨터 자신에서 왔는지 |
+| `GET /claude-install` · `POST /claude-install` | Claude Code 설치 작업 상태 `{state: idle\|running\|done\|failed, log[], startedAt, reason}` (`reason`: 실패 까닭, 쉬운 말) / 시작 (30초 간격, 실패 뒤에는 3초) |
+| `GET /claude-login` | 앱 안 로그인 상태 `{id, state: idle\|starting\|waiting\|checking\|done\|failed\|cancelled, method, url, local, error, log[], startedAt, expiresAt, account}` |
+| `POST /claude-login/start {method: claudeai\|console}` | `claude auth login` 을 띄운다 (전에 띄운 것은 끝냄). 컴퓨터 자신이 보낸 요청이면 컴퓨터 브라우저가 열리고, 아니면 `url` 만 준다. 10분 뒤 자동 종료 |
+| `POST /claude-login/code {code}` | 로그인 페이지에 나온 코드를 프로세스 입력으로 보낸다 (`waiting` 일 때만, 400 = 형식 오류, 409 = 진행 중인 로그인 없음) |
+| `POST /claude-login/cancel` | 진행 중인 로그인을 끝낸다 (프로세스 종료) |
+| `POST /claude-login-window` | 예전 방식: 컴퓨터 화면에 Claude 로그인 창(PowerShell / 터미널)을 띄운다 (15초 간격) `{ok, message}` |
 
 ## Claude `/api/claude` 🔒
 

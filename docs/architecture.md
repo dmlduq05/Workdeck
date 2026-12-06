@@ -28,7 +28,8 @@ Workdeck 은 사용자의 컴퓨터(Windows·macOS)에서 도는 작은 Node 서
 | 데이터 폴더 | `WD_DATA_DIR` | `<설치>/data` |
 | 공유 폴더 | `WD_SHARE_DIR` | `<설치>/share` |
 | 새 세션 기본 폴더 | `WD_DEFAULT_CWD` | 홈 폴더 |
-| 테스트용 가짜 상태 | `WD_FAKE_SETUP` | 없음 (`noclaude`·`nologin`·`limit`·`network`) |
+| 테스트용 가짜 상태 | `WD_FAKE_SETUP` | 없음 (`noclaude`·`nologin`·`installfail`·`limit`·`network`) — 설치·로그인은 흉내만 (로그인 코드가 `bad…` 면 실패, 나머지는 성공) |
+| 테스트용 Claude 설정 폴더 | `WD_CLAUDE_CONFIG_DIR` | 없음 — 주면 이 서버가 띄우는 모든 `claude` 의 `CLAUDE_CONFIG_DIR` 이 된다 (개발 PC 의 진짜 로그인을 건드리지 않고 로그인 흐름 시험) |
 
 `config.version` = `package.json` 의 version, `config.releaseRepo` = 릴리스 저장소(`owner/repo`, 자동 업데이트가 쓴다). `isWin`·`isMac`·`machine`("PC"/"맥") 도 여기서 내보낸다.
 
@@ -52,7 +53,7 @@ Workdeck 은 사용자의 컴퓨터(Windows·macOS)에서 도는 작은 Node 서
 | `auth.ts` | 패스키 등록·로그인, 세션 쿠키, `originGuard`, `requireAuth`, `/local-login` |
 | `pair.ts` | QR 기기 연결 (`/pair-admin` 컴퓨터 화면 + `/api/pair` 폰 쪽), tailscale whois, `tailscale serve` 다시 켜기 |
 | `tailscale.ts` | Tailscale 상태(설치·로그인·MagicDNS·HTTPS·serve·접속 주소·폰 온라인) — Windows/macOS 실행 파일 위치 |
-| `setup.ts` | 시작 도우미: Node·Claude Code 설치·로그인 상태, Claude Code 설치(공식 스크립트), 로그인 창 띄우기(Windows PowerShell 창 / macOS 터미널) |
+| `setup.ts` | 시작 도우미·온보딩: Node·Claude Code 설치·로그인 상태(`claude auth status`), Claude Code 설치(공식 스크립트, 백그라운드 + 실패 까닭), **앱 안 로그인**(`claude auth login` 을 띄워 주소를 꺼내고 코드를 입력으로 써 줌, 10분·취소 시 종료), 예전 방식 로그인 창(Windows PowerShell 창 / macOS 터미널) |
 | `claude.ts` | Claude Code 세션: 목록·검색·기록·실행(스트리밍 입력, 대기열, 중단, 멈춤 복구)·SSE·승인/질문 카드·첨부·이모티콘·새 터미널 창(Windows Terminal / Terminal.app) |
 | `usage.ts` · `session-tokens.ts` · `changes.ts` | 사용량(토큰·플랜 %) · 세션 토큰 합계 · 세션이 고친 파일 diff(`git diff --no-index`) |
 | `news.ts` | 맞춤 뉴스: 주제(Google 뉴스 RSS 검색)·RSS 를 모아 Claude 가 하루 브리핑으로 정리(`data/news/`), 예약 시각 자동 실행 |
@@ -75,12 +76,14 @@ Workdeck 은 사용자의 컴퓨터(Windows·macOS)에서 도는 작은 Node 서
 | 일정·할 일 · 노트 | `planner.js`, `holidays.js`, `notes.js` |
 | 뉴스 | `news.js` (설정 시트 포함) |
 | 상태 | `pc.js` |
+| 온보딩 팝업 (설치 → 로그인 → 폰 연결 → 완료) | `onboard.js`, `css/onboard.css` |
 | 더보기: 시작 도우미 · Tailscale 연결 방법 · 폰 연결(QR, 이 컴퓨터에서만 보임) · 등록된 기기 · 공유 폴더 · 알림 · 화면 꾸미기 · 단축키 · 정보(버전) | `setup.js`, `tailscale.js`, `pc.js`, `share.js`, `push.js`, `sounds.js`, `appearance.js`, `keys.js` |
 | 공통 | `core.js`(`api`, 시트, `M()` = "PC"/"맥"), `nav.js`, `fx.js`, `markdown.js`, `theme.js`, `sprites.js`, `sidebar.js`(1000px 이상), `palette.js`(Ctrl+K), `player.js`, `folder-picker.js` |
 | 기기 연결 | 폰 쪽 `public/pair.html` + `js/pair.js`, 컴퓨터 쪽 `pair/admin.html` + `pair/admin.js` |
 
 - `<html data-platform>` 은 `/api/version`(로그인 전)·`/api/claude/config` 의 `platform` 으로 정해지고, 화면 글의 "PC"/"맥" 은 `M()` 로 고른다.
-- 첫 로그인 때 `setup.js onboard()` 가 앱 소개(4장) → 시작 도우미를 연다. **앱 안 온보딩 팝업(Claude 설치·로그인)은 이 자리를 대신하면 된다** — 서버 API(`/api/setup/*`)는 그대로 쓴다.
+- 첫 로그인 때 `setup.js onboard()` 가 앱 소개(4장) → **온보딩 팝업**(`onboard.js openOnboarding`)을 연다. 그 뒤에도 Claude 설치·로그인이 빠져 있으면 팝업을 연다. "나중에"는 기기마다 하루(`localStorage.onboardLater`). 오류 카드의 설치·로그인 버튼(`installSheet`/`loginSheet`)과 Claude 목록 안내 띠도 팝업의 그 단계를 연다.
+- 앱 안 로그인: 요청이 컴퓨터 자신에서 왔으면(`isPcLocal`) `claude auth login` 이 컴퓨터 브라우저를 열게 두고(같은 컴퓨터라 콜백으로 저절로 끝남), 다른 기기면 `BROWSER` 를 막고 주소를 그 기기에 보여 준 뒤 받은 코드를 프로세스 stdin 에 쓴다. 어느 쪽이든 4초마다 `claude auth status` 로 끝났는지 본다. 화면은 1.5초 폴링 — 팝업을 닫았다 열어도 진행 중인 설치·로그인을 이어서 보여 준다.
 - 더보기 › 정보의 `#update-slot` 은 자동 업데이트가 "새 버전" 줄을 넣을 자리다.
 
 ## 데이터 (`data/`, git 제외)

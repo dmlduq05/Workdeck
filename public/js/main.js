@@ -159,8 +159,7 @@ async function enterApp() {
     else if (shared) openShared(shared);
     else if (news) openNews(news);
     else if (tab) openTab(tab, qs);
-    // 처음이거나 Claude 설치·로그인이 빠졌으면 시작 도우미부터 (도우미 안에 알림 켜기도 있다)
-    // 나중에 앱 안 온보딩 팝업(Claude 설치·로그인)이 이 자리(setup.js onboard)를 대신한다.
+    // 처음이거나 Claude 설치·로그인이 빠졌으면 온보딩 팝업부터 (setup.js onboard → onboard.js, 마지막 단계에 알림 켜기도 있다)
     else onboard().then((shown) => shown || offerPush());
   }
 }
