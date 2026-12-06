@@ -146,7 +146,7 @@ function guide(addr) {
             title: '터미널에서 설치 시작',
             body: [
               '받은 Workdeck 폴더를 다운로드 폴더에 풀고, **터미널** 에 아래 한 줄을 붙여 넣습니다. 진행 상황이 `[1/6] Node.js 확인…` 처럼 나오고, 없는 프로그램은 알아서 설치합니다 (Node.js · Claude Code).',
-              cmd('bash ~/Downloads/Workdeck/install.sh'),
+              cmd('bash ~/Downloads/Workdeck*/install.sh'),
               note('**설치.command** 를 더블클릭하면 "악성 코드가 없음을 확인할 수 없습니다" 로 막힐 수 있습니다 (서명 없는 스크립트라 정상). 터미널로 한 번 설치하면 그 뒤로는 더블클릭으로 열립니다. Node.js 를 설치할 때는 맥 **로그인 암호** 를 묻습니다 (입력해도 화면에 안 보이는 게 정상).'),
             ],
           }

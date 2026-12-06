@@ -1,6 +1,6 @@
 #!/bin/bash
 # Workdeck 설치 + 자동 실행 등록 (macOS · LaunchAgent "com.workdeck.server").
-# 터미널에 한 줄:  bash ~/Downloads/Workdeck/install.sh   (또는 설치.command 더블클릭 — 처음엔 Gatekeeper 가 막을 수 있다)
+# 터미널에 한 줄:  bash ~/Downloads/Workdeck*/install.sh   (또는 설치.command 더블클릭 — 처음엔 Gatekeeper 가 막을 수 있다)
 # 처음 쓰는 맥도 이것 하나로 끝나게 준비물을 차례로 확인하고, 없으면 설치한다:
 #   설치 위치(~/Workdeck)로 옮기기 → Node.js(Homebrew 또는 nodejs.org 공식 .pkg) → Claude Code(공식 설치 스크립트)
 #   → Claude 로그인(새 터미널 창, 건너뛸 수 있음 — 앱 안에서도 할 수 있다) → Tailscale(App Store 안내, 로그인, HTTPS, serve)
