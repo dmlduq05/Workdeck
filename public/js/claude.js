@@ -1485,7 +1485,7 @@ export function friendlyError(message = '', code = '') {
   if (/ENOENT|executable not found|is not recognized as|command not found/i.test(m))
     return { kind: 'install', title: 'Claude 가 설치되어 있지 않아요', desc: `${pc}에 Claude Code 가 없어서 일을 시작하지 못했어요. 아래 버튼을 누르면 ${pc}에 바로 설치해요 (1~3분).` };
   if (/^(authentication_failed|oauth_org_not_allowed)$/.test(code) || /not logged in|\/login|invalid api key|authenticat|credentials?\b|oauth|unauthori[sz]ed|\b401\b/i.test(m))
-    return { kind: 'login', title: 'Claude 로그인이 필요해요', desc: `${pc}의 Claude 가 로그인되어 있지 않거나 로그인이 만료됐어요. 버튼을 누르면 ${pc} 화면에 로그인 창이 떠요. ${pc} 앞에서 로그인한 뒤 다시 보내세요.` };
+    return { kind: 'login', title: 'Claude 로그인이 필요해요', desc: `${pc}의 Claude 가 로그인되어 있지 않거나 로그인이 만료됐어요. 버튼을 누르면 여기서 바로 로그인할 수 있어요. 로그인한 뒤 다시 보내세요.` };
   if (code === 'rate_limit' || /usage limit|rate.?limit|hit your limit|limit reached|\b429\b/i.test(m)) {
     const epoch = m.match(/\|(\d{10})\b/);
     const at = epoch ? new Date(Number(epoch[1]) * 1000).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : m.match(/resets?\s+(?:at\s+)?([^·|\n]+)/i)?.[1].trim();
@@ -1512,7 +1512,7 @@ function addErrorCard(message, code) {
     b.onclick = fn;
     acts.appendChild(b);
   };
-  if (f.kind === 'login') btn(`${M()}에서 로그인하기`, loginSheet);
+  if (f.kind === 'login') btn('로그인하기', loginSheet);
   else if (f.kind === 'install') btn(`${M()}에 설치하기`, installSheet);
   else if (f.kind === 'limit') btn('사용량 보기', () => push('usage'), 'soft');
   if (f.kind !== 'install' && f.kind !== 'limit') btn('다시 보내기', retryLast, f.kind === 'login' ? 'soft' : 'primary');

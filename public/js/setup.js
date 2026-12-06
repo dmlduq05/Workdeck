@@ -1,9 +1,10 @@
-// 시작 도우미: 처음 쓰는 사람이 무엇이 준비됐고 무엇이 남았는지 한눈에 보고, 버튼 하나로 채우게 한다.
-// 더보기 맨 위에서 열고, 처음 로그인했을 때와 Claude 설치·로그인이 빠졌을 때는 저절로 연다.
-// 처음 한 번은 앱 소개(3장)를 먼저 보여 준다.
-import { $, el, icon, api, toast, toastError, store, sheet, closeSheet, M } from './core.js';
+// 시작 도우미: 처음 쓰는 사람이 무엇이 준비됐고 무엇이 남았는지 한눈에 보는 체크리스트 (더보기 맨 위).
+// Claude Code 설치·로그인은 온보딩 팝업(onboard.js)이 단계별로 해 준다. 처음 열었을 때와 Claude 를 쓸 수 없을 때는 팝업이 저절로 뜬다.
+// 처음 한 번은 앱 소개(4장)를 먼저 보여 준다.
+import { $, el, icon, api, toast, toastError, store, M } from './core.js';
 import { registerView, setHeader, push, goTab, currentView } from './nav.js';
 import { pushStatus, enablePush } from './push.js';
+import { openOnboarding, snoozed } from './onboard.js';
 
 let cache = null; // { at, p }
 export function setupStatus(force = false) {
@@ -18,80 +19,10 @@ export function setupStatus(force = false) {
 // 이게 빠지면 Claude 를 쓸 수 없다
 const critical = (s) => [!s.claude.installed && 'claude', !s.login.loggedIn && 'login'].filter(Boolean);
 
-/* ---------- 설치·로그인 (Claude 대화의 오류 카드에서도 쓴다) ---------- */
+/* ---------- 설치·로그인 (Claude 대화의 오류 카드에서도 쓴다) → 온보딩 팝업의 그 단계 ---------- */
 
-// 이 컴퓨터에 Claude Code 를 설치하고 진행 상황을 시트에 보여 준다.
-export async function installSheet() {
-  const body = el('div', 'setup-job');
-  const state = el('div', 'setup-job-state');
-  const log = el('pre', 'setup-log');
-  body.append(state, log);
-  const draw = (j) => {
-    const done = j.state === 'done';
-    const failed = j.state === 'failed';
-    state.replaceChildren(
-      done ? icon('check') : failed ? icon('alert') : el('span', 'spinner'),
-      el('span', null, done ? '설치를 마쳤어요! 이제 로그인만 하면 돼요.' : failed ? '설치하지 못했어요.' : `${M()}에 설치하는 중… (1~3분)`),
-    );
-    state.className = 'setup-job-state ' + (done ? 'ok' : failed ? 'bad' : '');
-    log.textContent = (j.log || []).join('\n');
-    log.scrollTop = log.scrollHeight;
-  };
-  let j;
-  try {
-    j = await api('/api/setup/claude-install', { body: {} });
-  } catch (e) {
-    return toastError(e);
-  }
-  draw(j);
-  const poll = setInterval(async () => {
-    if (!body.isConnected) return clearInterval(poll);
-    j = await api('/api/setup/claude-install').catch(() => j);
-    draw(j);
-    if (j.state !== 'running') {
-      clearInterval(poll);
-      setupStatus(true).then(refreshAll, () => {});
-    }
-  }, 1500);
-  const v = await sheet({
-    title: 'Claude Code 설치',
-    message: `공식 설치 프로그램을 ${M()}에서 실행해요. 이 창을 닫아도 설치는 계속돼요.`,
-    body,
-    actions: [{ label: '닫기', kind: 'soft', value: 'close' }, { label: '로그인하기', kind: 'primary', value: 'login' }],
-  });
-  clearInterval(poll);
-  if (v === 'login') loginSheet();
-}
-
-// 컴퓨터 화면에 로그인 창을 띄우고, 로그인될 때까지 지켜본다 (최대 10분).
-export async function loginSheet() {
-  let r;
-  try {
-    r = await api('/api/setup/claude-login', { body: {} });
-  } catch (e) {
-    return toastError(e);
-  }
-  const body = el('div', 'setup-job');
-  const state = el('div', 'setup-job-state');
-  state.append(el('span', 'spinner'), el('span', null, '로그인을 기다리는 중…'));
-  const steps = el('ol', 'setup-steps');
-  for (const t of [`${M()} 화면에 "Claude 로그인" 창이 떴어요`, `곧 ${M()} 브라우저가 열려요. Claude 계정으로 로그인하세요`, '"Authorize(허용)" 를 누르면 끝! 여기에 ✓ 가 뜨면 창을 닫으세요']) steps.appendChild(el('li', null, t));
-  body.append(steps, state);
-  const started = Date.now();
-  const poll = setInterval(async () => {
-    if (!body.isConnected || Date.now() - started > 10 * 60_000) return clearInterval(poll);
-    const s = await setupStatus(true).catch(() => null);
-    if (s?.login.loggedIn) {
-      clearInterval(poll);
-      state.className = 'setup-job-state ok';
-      state.replaceChildren(icon('check'), el('span', null, '로그인됐어요! 이제 Claude 를 쓸 수 있어요.'));
-      refreshAll(s);
-      setTimeout(() => body.isConnected && closeSheet(), 1600);
-    }
-  }, 4000);
-  await sheet({ title: `${M()} 화면을 확인하세요`, message: r.message, body, actions: [{ label: '닫기', kind: 'soft', value: null }] });
-  clearInterval(poll);
-}
+export const installSheet = () => openOnboarding({ step: 'install' });
+export const loginSheet = () => openOnboarding({ step: 'login' });
 
 /* ---------- 체크리스트 화면 ---------- */
 
@@ -143,7 +74,7 @@ async function render(force = false) {
   head.append(
     hi,
     el('h2', null, todo ? `${todo}가지만 더 하면 돼요` : '준비 완료!'),
-    el('p', null, missing.length ? `Claude 를 쓰려면 아래 ! 표시를 먼저 해결하세요. 버튼을 누르면 ${M()}에서 바로 진행돼요.` : todo ? '지금도 쓸 수 있어요. 남은 것도 해 두면 더 편해요.' : '모든 준비가 끝났어요. Claude 탭에서 새 세션을 시작해 보세요.'),
+    el('p', null, missing.length ? `Claude 를 쓰려면 아래 ! 표시를 먼저 해결하세요. 버튼을 누르면 도우미가 한 단계씩 해 줘요.` : todo ? '지금도 쓸 수 있어요. 남은 것도 해 두면 더 편해요.' : '모든 준비가 끝났어요. Claude 탭에서 새 세션을 시작해 보세요.'),
   );
 
   const list = el('div', 'setup-list');
@@ -172,9 +103,9 @@ async function render(force = false) {
       title: 'Claude 로그인',
       desc: s.login.loggedIn
         ? s.login.email ? `${s.login.email} 계정으로 로그인됐어요` : '로그인돼 있어요'
-        : s.claude.installed ? `${M()} 화면에 로그인 창을 띄워요. ${M()} 앞에서 브라우저로 Claude 계정에 로그인하세요.` : '먼저 위에서 Claude Code 를 설치하세요.',
+        : s.claude.installed ? '앱 안에서 바로 로그인해요. 로그인 페이지를 열고, 나온 코드를 붙여 넣으면 끝나요.' : '먼저 위에서 Claude Code 를 설치하세요.',
       action: s.claude.installed ? loginSheet : null,
-      actionLabel: `${M()}에서 로그인하기`,
+      actionLabel: '로그인하기',
       must: true,
     }),
     item({
@@ -209,9 +140,12 @@ async function render(force = false) {
     }),
   );
 
+  const wizard = el('button', 'btn soft wide', 'Claude 준비 도우미 열기');
+  wizard.prepend(icon('spark'));
+  wizard.onclick = () => openOnboarding();
   const again = el('button', 'btn ghost wide', '앱 소개 다시 보기');
   again.onclick = () => openWelcome();
-  const parts = [head, list, again];
+  const parts = [head, list, wizard, again];
   if (s.fake) parts.push(el('p', 'footnote', `테스트 모드 (${s.fake}) · 실제로 설치·로그인하지 않습니다`));
   box.replaceChildren(...parts);
 }
@@ -225,9 +159,10 @@ registerView('setup', {
 
 /* ---------- 더보기 줄 · Claude 목록 띠 ---------- */
 
-// 상태가 바뀌면 열려 있는 화면들을 다시 그린다
-function refreshAll(s) {
+// 상태가 바뀌면 열려 있는 화면들을 다시 그린다 (온보딩 팝업이 부른다). s 가 없으면 서버에 다시 묻는다.
+export async function refreshHints(s) {
   if (currentView() === 'setup') render();
+  s ??= await setupStatus(true).catch(() => null);
   if (s) drawHints(s);
 }
 
@@ -246,10 +181,10 @@ function drawHints(s) {
   const main = el('div', 'banner-main');
   main.append(
     el('div', 'banner-title', s.claude.installed ? 'Claude 로그인이 필요해요' : 'Claude 가 아직 설치되지 않았어요'),
-    el('div', null, `탭하면 시작 도우미가 ${M()}에서 바로 해결해 드려요`),
+    el('div', null, `탭하면 도우미가 ${M()}에서 바로 해결해 드려요`),
   );
   b.append(ri, main);
-  b.onclick = () => push('setup');
+  b.onclick = () => openOnboarding();
   ban.appendChild(b);
 }
 
@@ -307,7 +242,8 @@ export function openWelcome() {
 
 /* ---------- 시작할 때 ---------- */
 
-// 처음이면 소개 → 도우미. 그 뒤에도 Claude 설치·로그인이 빠져 있으면 도우미를 연다. 도우미를 열었으면 true.
+// 처음이면 소개 → 온보딩 팝업. 그 뒤에도 Claude 설치·로그인이 빠져 있으면 팝업을 연다
+// ("나중에"를 누른 기기는 하루 동안 띄우지 않고, 안내 띠·더보기 배지만 남긴다). 팝업을 열었으면 true.
 export async function onboard({ fresh = false } = {}) {
   if (!store.get('welcomed', false)) {
     await openWelcome();
@@ -315,8 +251,8 @@ export async function onboard({ fresh = false } = {}) {
   }
   const s = await setupStatus().catch(() => null);
   if (s) drawHints(s);
-  if (fresh || (s && critical(s).length)) {
-    push('setup');
+  if (fresh || (s && critical(s).length && !snoozed())) {
+    openOnboarding({ status: s, fresh });
     return true;
   }
   return false;

@@ -42,8 +42,13 @@ export const config = {
   shareDir: process.env.WD_SHARE_DIR ?? path.join(root, 'share'),
   publicDir: path.join(root, 'public'),
   defaultCwd: process.env.WD_DEFAULT_CWD ?? os.homedir(),
-  // 테스트 전용: 시작 도우미·오류 안내 화면을 보려고 상태를 꾸민다 (noclaude | nologin | limit | network). 실제 설치·로그인은 하지 않는다.
+  // 테스트 전용: 시작 도우미·온보딩·오류 안내 화면을 보려고 상태를 꾸민다
+  // (noclaude | nologin | installfail | limit | network). 실제 설치·로그인은 하지 않고 흉내만 낸다.
   fakeSetup: process.env.WD_FAKE_SETUP ?? '',
 };
+
+// 테스트 전용: Claude Code 가 로그인 정보를 둘 폴더를 바꾼다. 이 서버가 띄우는 모든 claude(대화·로그인·상태 확인)가 따른다.
+// 개발 PC 의 진짜 로그인을 건드리지 않고 로그인 흐름을 시험할 때 쓴다 (WD_CLAUDE_CONFIG_DIR=<임시 폴더>).
+if (process.env.WD_CLAUDE_CONFIG_DIR) process.env.CLAUDE_CONFIG_DIR = path.resolve(process.env.WD_CLAUDE_CONFIG_DIR);
 
 fs.mkdirSync(config.dataDir, { recursive: true });
