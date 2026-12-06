@@ -1,0 +1,62 @@
+# API 개요
+
+모두 JSON. 🔒 = 로그인 필요(`wd_session` 쿠키). GET 이 아닌 `/api` 요청은 `Origin` 검사를 거친다.
+실시간 이벤트는 [sse-events.md](sse-events.md).
+
+## 공개 · 이 컴퓨터 전용
+
+| 메서드 · 경로 | 설명 |
+|---|---|
+| `GET /api/version` | `{name, version, repo, platform}` — 로그인 없이. 정보 화면·자동 업데이트가 쓴다 |
+| `GET /local-login?k=<열쇠>` | 이 컴퓨터(127.0.0.1 직접 접속)에서만. 맞으면 1년 쿠키 + `/` 로, 아니면 403 |
+| `GET /pair-admin` · `GET /api/pair-admin/state` · `POST /api/pair-admin/token` · `POST /api/pair-admin/decide {id, allow}` · `POST /api/pair-admin/serve` | 기기 연결 컴퓨터 화면 (127.0.0.1 직접 접속 + 같은 Origin 만) |
+| `GET /pair?t=` · `POST /api/pair/start {t}` · `GET /api/pair/status?id&secret` | 기기 연결 폰 쪽 (tailnet 기기만) |
+| `GET /api/tailscale/public` | Tailscale 상태 (이 컴퓨터에서 localhost 로 연 경우만, 기기 목록 제외) |
+
+## 인증 `/api/auth`
+
+| | |
+|---|---|
+| `GET /state` | `{authed, hasCredentials}` |
+| `POST /register/options {pairId?, pairSecret?}` · `POST /register/verify {flow, response, name, pairSecret?}` | 패스키 등록 (로그인한 기기 = 이 기기 추가, 아니면 컴퓨터가 허용한 QR 요청만) |
+| `POST /login/options` · `POST /login/verify {flow, response}` | 패스키 로그인 |
+| `POST /logout` | |
+| `GET /devices` 🔒 · `DELETE /devices/:id` 🔒 | 등록된 기기 (마지막 1개는 못 지움, 지우면 모든 세션 끊김) |
+
+## 시작 도우미 `/api/setup` 🔒
+
+| | |
+|---|---|
+| `GET /status` | `{node:{version,ok}, claude:{installed,path,version}, login:{loggedIn,method,email}, tailscale:{installed,running,https,origin,tailnet}, news:{configured}, platform, machine}` |
+| `GET /claude-install` · `POST /claude-install` | Claude Code 설치 작업 상태 `{state: idle\|running\|done\|failed, log[]}` / 시작 (30초 간격) |
+| `POST /claude-login` | 컴퓨터 화면에 Claude 로그인 창을 띄운다 (15초 간격) `{ok, message}` |
+
+## Claude `/api/claude` 🔒
+
+| | |
+|---|---|
+| `GET /events?since&boot` | SSE |
+| `GET /config` | `{defaultCwd, hostname, platform, machine, version}` |
+| `GET /sessions?limit&cursor&q&cwd` · `GET /live` | 세션 목록·검색 / 지금 열린 세션(앱 실행 + 터미널) |
+| `GET /sessions/:id/info` · `GET /sessions/:id/messages?since&before&limit` · `POST /sessions/:id/rename` · `DELETE /sessions/:id?force=1` | 세션 정보·기록·이름·삭제 |
+| `GET /sessions/:id/changes` · `GET /sessions/:id/changes/diff?file` · `GET /sessions/:id/tokens` | 이번 세션 변경 · diff · 토큰 |
+| `POST /send {prompt, sessionId?, runId?, cwd?, model?, effort?, clientId}` | 보내기 (작업 중이면 대기열) |
+| `POST /queue/:runId/:qid {action: cancel\|edit, text?}` · `POST /interrupt {runId}` · `POST /permission {requestId, decision, answers?}` | 대기열 · 중단 · 승인/질문 답 |
+| `POST /launch {cwd}` | 컴퓨터에 새 Claude Code 터미널 창 |
+| `POST /upload` · `GET /uploads/:day/:file` · `GET /img/:file` | 첨부 올리기 · 받기 · 기록 속 그림 |
+| `GET /models` · `GET /commands` · `GET /emoticons` | 모델·effort · 슬래시 명령 · 이모티콘 |
+| `GET /usage?days` · `GET /plan?fresh=1` | 토큰 사용량 · 플랜 한도 % |
+
+## 그 밖 🔒
+
+| 경로 | |
+|---|---|
+| `/api/pc` | `GET /status`(platform·CPU·메모리·디스크·배터리·GPU·keepAwake·power[]) · `POST /keep-awake {on}` · `GET /dirs?path\|drives=1` · `POST /power {action}` (Windows: lock·displaysleep·sleep·restart·shutdown, macOS: displaysleep·sleep·restart·shutdown) |
+| `/api/news` | `GET /`(목록·상태) · `GET /month/:ym` · `GET /:id` · `GET /:id/img/:file` · `GET /sources` · `PUT /sources` · `POST /preview` · `POST /run` · `DELETE /:id` |
+| `/api/planner` | `GET /` · `GET /range?from&to` · `POST /` · `POST /todos/clear-done` |
+| `/api/share` | `GET /` · `GET /file/:name` · `POST /upload` · `POST /:name/note` · `DELETE /:name` |
+| `/api/push` | `GET /key?endpoint` · `POST /subscribe` · `POST /unsubscribe` · `POST /presence` · `POST /test` |
+| `/api/prefs` | `GET /` · `PATCH /` (pins·snippets·notify·sessionIcons) |
+| `/api/prefs/session-icons` | `GET /` · `POST /`(PNG) · `GET /:id` · `DELETE /:id` |
+| `/api/bg` | `GET /` · `POST /`(JPEG) · `GET /:id` · `DELETE /:id` |
+| `/api/tailscale` | `GET /` Tailscale 상태 (기기 목록 포함) |
