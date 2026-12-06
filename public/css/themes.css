@@ -1,0 +1,276 @@
+/* =====================================================================
+   디자인 시스템 (Workdeck 에서 가져옴, 2026-11)
+   테마 = 밝기(data-theme light/dark) × 테마 7개(data-skin) × 강조 색(직접 고르면 .custom-accent)
+   js/theme.js 가 첫 화면 전에 <html> 에 붙인다. style.css 의 토큰을 같은 이름으로 덮어쓴다.
+   선택자는 :root[data-skin]… 로 style.css 의 :root[data-theme="dark"]·예전 :root[data-accent] 보다 무겁게.
+   ===================================================================== */
+@import url(/fonts/pretendard.css);
+
+:root[data-skin] {
+  --accent-l: #6d5dfc; --accent-d: #8c80ff;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  /* 고정폭 글꼴에 한글이 없으면 Windows 가 글자마다 벌어진 대체 글꼴을 쓴다 → 한글 글꼴을 monospace 앞에 */
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "D2Coding", Consolas, "Pretendard Variable", "Malgun Gothic", monospace;
+  --r-xs: 6px; --r-sm: 10px; --r: 14px; --r-lg: 20px; --r-xl: 26px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.34, 1.45, .64, 1);
+  --dur: .22s;
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --row-py: 12px; --row-px: 14px;
+  --pink: #e8508f; --cyan: #06aed5;
+}
+:root[data-skin="ocean"]  { --accent-l: #0a7cff; --accent-d: #3f9bff; }
+:root[data-skin="forest"] { --accent-l: #14a05a; --accent-d: #3dd68c; }
+:root[data-skin="sakura"] { --accent-l: #e5508f; --accent-d: #ff7fb3; }
+:root[data-skin="sunset"] { --accent-l: #f2661c; --accent-d: #ff8a42; }
+:root[data-skin="mono"]   { --accent-l: #1d1b26; --accent-d: #f1f0f6; }
+:root[data-skin="retro"]  { --accent-l: #ff5a6e; --accent-d: #ff6f80; }
+
+/* ---------- 라이트 ---------- */
+:root[data-skin]:not([data-theme="dark"]) {
+  color-scheme: light;
+  --accent: var(--accent-l);
+  --paper: #f6f6f9;
+  --bg: color-mix(in oklab, var(--accent) 3%, var(--paper));
+  --bg-elev: color-mix(in oklab, var(--accent) 5%, #efeff4);
+  --surface: #ffffff;
+  --surface-2: color-mix(in oklab, var(--accent) 4%, #f2f2f6);
+  --surface-3: color-mix(in oklab, var(--accent) 7%, #e8e8ee);
+  --elevated: #ffffff;
+  --border: rgba(24, 20, 48, .08);
+  --border-strong: rgba(24, 20, 48, .14);
+  --text: #16141f;
+  --text-2: #4c495f;
+  --muted: #8b889c;
+  --on-accent: #ffffff;
+  --accent-strong: color-mix(in oklab, var(--accent) 86%, #000);
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+  --bar-blur: color-mix(in oklab, var(--bg) 82%, transparent);
+  --glass: rgba(255, 255, 255, .72);
+  --code-bg: color-mix(in oklab, var(--accent) 3%, #f3f3f6);
+  --user-bubble: #2b2a35; --on-user-bubble: #f5f5f8;
+  --shadow-sm: 0 1px 2px rgba(24, 20, 48, .05);
+  --shadow: 0 1px 2px rgba(24, 20, 48, .04), 0 6px 22px rgba(24, 20, 48, .06);
+  --shadow-hover: 0 2px 4px rgba(24, 20, 48, .05), 0 14px 34px rgba(24, 20, 48, .10);
+  --shadow-lg: 0 24px 70px rgba(24, 20, 48, .22), 0 4px 14px rgba(24, 20, 48, .08);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--accent) 28%, transparent);
+  --red: #e5484d; --green: #22a861; --amber: #e2920f; --blue: #2f7cf6; --violet: #8b5cf6;
+  --red-soft: rgba(229, 72, 77, .10); --green-soft: rgba(34, 168, 97, .11); --amber-soft: rgba(226, 146, 15, .13);
+  --blue-soft: rgba(47, 124, 246, .10); --violet-soft: rgba(139, 92, 246, .11);
+}
+/* ---------- 다크 ---------- */
+:root[data-skin][data-theme="dark"] {
+  color-scheme: dark;
+  --accent: var(--accent-d);
+  --paper: #0c0c11;
+  --bg: color-mix(in oklab, var(--accent) 4%, var(--paper));
+  --bg-elev: color-mix(in oklab, var(--accent) 5%, #111118);
+  --surface: color-mix(in oklab, var(--accent) 3%, #16161d);
+  --surface-2: color-mix(in oklab, var(--accent) 5%, #1e1e27);
+  --surface-3: color-mix(in oklab, var(--accent) 7%, #272731);
+  --elevated: color-mix(in oklab, var(--accent) 4%, #1c1c24);
+  --border: rgba(255, 255, 255, .07);
+  --border-strong: rgba(255, 255, 255, .13);
+  --text: #f2f1f8;
+  --text-2: #bbb9cb;
+  --muted: #86849b;
+  --on-accent: #ffffff;
+  --accent-strong: color-mix(in oklab, var(--accent) 82%, #fff);
+  --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+  --bar-blur: color-mix(in oklab, var(--bg) 78%, transparent);
+  --glass: rgba(22, 22, 30, .7);
+  --code-bg: #0e0e14;
+  --user-bubble: #2a2934; --on-user-bubble: #f2f1f7;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, .03);
+  --shadow: 0 0 0 1px rgba(255, 255, 255, .035), 0 8px 26px rgba(0, 0, 0, .28);
+  --shadow-hover: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .42);
+  --shadow-lg: 0 28px 80px rgba(0, 0, 0, .62), 0 0 0 1px rgba(255, 255, 255, .05);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--accent) 32%, transparent);
+  --red: #ff6369; --green: #3fd987; --amber: #f5b43c; --blue: #5c9dff; --violet: #a98bff;
+  --red-soft: rgba(255, 99, 105, .14); --green-soft: rgba(63, 217, 135, .13); --amber-soft: rgba(245, 180, 60, .14);
+  --blue-soft: rgba(92, 157, 255, .14); --violet-soft: rgba(169, 139, 255, .15);
+}
+/* 강조 색 직접 고르기 (테마 기본 + 10색 + 색 고르개) */
+:root.custom-accent { --accent: var(--accent-custom) !important; }
+/* 내 말풍선: 강조 색(기본, 은은한 그라데이션) / 먹색 */
+:root[data-skin][data-bubble="accent"] {
+  --user-bubble: linear-gradient(135deg, color-mix(in oklab, var(--accent) 90%, #fff), var(--accent));
+  --on-user-bubble: var(--on-accent);
+}
+:root[data-skin][data-theme="dark"][data-bubble="accent"] {
+  --user-bubble: linear-gradient(135deg, color-mix(in oklab, var(--accent) 84%, #fff 6%), color-mix(in oklab, var(--accent) 88%, #000));
+}
+:root[data-skin="mono"][data-theme="dark"] { --on-accent: #121118; }
+:root[data-skin="mono"][data-bubble="accent"] { --user-bubble: var(--accent); }
+/* Retro: 크림 종이 + 각진 모서리 + 딱딱한 그림자 */
+:root[data-skin="retro"]:not([data-theme="dark"]) { --paper: #f6f0e2; --surface: #fffaf0; --elevated: #fffaf0; --surface-2: #f1e8d6; --surface-3: #e8dcc5; --border: rgba(35, 28, 53, .14); --border-strong: rgba(35, 28, 53, .32); }
+:root[data-skin="retro"][data-theme="dark"] { --paper: #17142a; --surface: #211d38; --surface-2: #2a2545; --surface-3: #342e54; --elevated: #262140; }
+:root[data-skin="retro"] { --r-sm: 4px; --r: 6px; --r-lg: 8px; --r-xl: 10px; --shadow: 3px 3px 0 var(--border-strong); --shadow-hover: 5px 5px 0 var(--border-strong); --shadow-sm: 2px 2px 0 var(--border-strong); }
+:root[data-skin="retro"] :is(.group, .home-card, .home-tile, .home-next, .usage-tile, .usage-plan, .theme-card, .btn.primary) { border-width: 2px !important; box-shadow: var(--shadow) !important; }
+:root[data-skin="retro"] :is(.home-hero, .composer, .sheet) { border-radius: var(--r-lg) !important; }
+:root[data-skin="retro"] .msg.user { border-radius: 8px 8px 2px 8px; }
+
+/* ---------- 글꼴 ---------- */
+:root[data-skin] body { font-family: var(--font); font-feature-settings: "ss06"; letter-spacing: -0.005em; text-rendering: optimizeLegibility; }
+:root[data-skin] :is(h1, h2, h3, .nav-title, .sheet-title, .hc-title, .home-greet) { letter-spacing: -0.03em; }
+:root[data-skin] :is(.tile-n, .hn-time b, .range-val, .usage-tile b) { font-variant-numeric: tabular-nums; }
+
+/* ---------- 글 고르기 색 ---------- */
+:root[data-skin] ::selection { background: color-mix(in oklab, var(--accent) 26%, transparent); }
+/* 내 말풍선(강조색 바탕) 안에서는 강조색이 안 보이므로 보색(색상 +180°) 밝게 + 진한 글자. 상대 색 문법을 모르면 흰 바탕 + 강조색 글자 */
+:root[data-skin] .msg.user ::selection, :root[data-skin] .msg.user::selection { background-color: #fff; color: var(--accent); }
+@supports (color: hsl(from red h s l)) {
+  :root[data-skin][data-bubble="accent"] .msg.user ::selection, :root[data-skin][data-bubble="accent"] .msg.user::selection { background-color: hsl(from var(--accent) calc(h + 180) 92% 70%); color: hsl(from var(--accent) h 55% 13%); }
+}
+
+/* ---------- 바탕: 은은한 강조색 빛 ---------- */
+:root[data-skin] body::before {
+  content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40vmax 30vmax at 12% 8%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%),
+    radial-gradient(36vmax 28vmax at 92% 96%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+}
+:root[data-skin] { background: var(--bg); }
+:root[data-skin] body { background: transparent; }
+:root[data-skin] .views { background: transparent; }
+
+/* ---------- 카드 · 떠오르기 ---------- */
+:root[data-skin] .group { border: 1px solid var(--border); box-shadow: var(--shadow); }
+:root[data-skin] :is(.home-card, .home-tile, .home-next) { box-shadow: var(--shadow); border-color: var(--border); }
+:root[data-skin] .home-tile, :root[data-skin] .theme-card { transition: transform var(--dur) var(--ease), box-shadow .2s var(--ease), border-color .2s; }
+@media (hover: hover) {
+  :root[data-skin] :is(.home-tile, .home-next, .theme-card, .bg-tile, .share-tile):hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  :root[data-skin] .home-card:has(> .hc-head:hover) { box-shadow: var(--shadow-hover); }
+  :root[data-skin] .home-tile:hover { border-color: color-mix(in oklab, var(--accent) 22%, var(--border)); }
+}
+:root[data-skin] .home-hero { box-shadow: var(--shadow); }
+:root[data-skin] .btn.primary { background: var(--accent); box-shadow: 0 4px 16px color-mix(in oklab, var(--accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .18); }
+:root[data-skin] .btn { transition: transform .14s var(--ease), background-color .18s, box-shadow .2s, color .18s, opacity .18s; }
+:root[data-skin] .fab { box-shadow: 0 8px 26px color-mix(in oklab, var(--accent) 42%, transparent), 0 2px 6px rgba(0, 0, 0, .14); transition: transform .16s var(--spring), box-shadow .2s; }
+@media (hover: hover) { :root[data-skin] .fab:hover { transform: translateY(-2px); } }
+:root[data-skin] .input:focus { border-color: color-mix(in oklab, var(--accent) 70%, var(--border-strong)); box-shadow: var(--ring); }
+:root[data-skin] .switch.on { background: var(--accent); }
+:root[data-skin] .segmented button { transition: background-color .2s, color .2s, box-shadow .2s; }
+:root[data-skin] .segmented button.active { box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 .5px var(--border); }
+:root[data-skin] .toast { background: color-mix(in oklab, #15131f 92%, transparent); color: #f4f3fa; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: opacity .22s, transform .32s var(--spring); }
+:root[data-skin][data-theme="dark"] .toast { background: color-mix(in oklab, #2b2938 94%, transparent); box-shadow: 0 12px 34px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .07); }
+:root[data-skin] .toast.err { background: var(--red); color: #fff; }
+:root[data-skin] .sheet-backdrop.open { background: rgba(8, 6, 20, .42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+:root[data-skin] .sheet { background: var(--elevated); }
+
+/* ---------- 간격 (여유 / 촘촘) ---------- */
+:root[data-density="compact"] .row { padding-top: 8px; padding-bottom: 8px; min-height: 46px; }
+:root[data-density="compact"] .pad { gap: 9px; }
+:root[data-density="compact"] .topbar { min-height: calc(var(--safe-t) + 46px); padding-top: calc(var(--safe-t) + 3px); padding-bottom: 5px; }
+:root[data-density="compact"] .home, :root[data-density="compact"] .home-grid { gap: 10px; }
+:root[data-density="compact"] .hc-list > .row { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+:root[data-density="compact"] .home-tile { padding: 9px 10px; }
+:root[data-density="compact"] .section-head { margin-top: 4px; }
+
+/* ---------- 움직임 ---------- */
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes v-fadeup { from { opacity: 0; transform: translateY(6px); } }
+@keyframes navpop { 30% { transform: scale(1.22) rotate(-6deg); } 60% { transform: scale(.94); } }
+/* 탭 바꾸기 = 살짝 떠오르며 나타남, 쌓기 = 오른쪽에서 밀려 들어옴 */
+:root[data-skin] .view.active.anim-fade { animation: v-fadeup .24s var(--ease); }
+:root[data-skin] .view.active.anim-push { animation: v-push .3s var(--ease); }
+:root[data-skin] .view.active.anim-pop { animation: v-pop .26s var(--ease); }
+/* 목록 첫 표시 = 순서대로 떠오름 (nav.js 가 탭을 바꿀 때 .enter 를 0.7초 붙인다) */
+.view.enter .pad > :not(.home) { animation: rise .42s var(--ease) both; }
+.view.enter .pad > :nth-child(2) { animation-delay: .04s; }
+.view.enter .pad > :nth-child(3) { animation-delay: .08s; }
+.view.enter .pad > :nth-child(4) { animation-delay: .12s; }
+.view.enter .pad > :nth-child(5) { animation-delay: .16s; }
+.view.enter .pad > :nth-child(n+6) { animation-delay: .2s; }
+/* 튀는 곡선: 배지 · 선택 표시 · 대화상자 */
+:root[data-skin] .badge { animation: pop .3s var(--spring); box-shadow: 0 0 0 2px var(--bg); }
+:root[data-skin] .tabbar button .tab-icon { transition: background-color .25s var(--ease), transform .2s var(--spring); }
+:root[data-skin] .tabbar button:active .tab-icon { transform: scale(.9); }
+:root[data-skin] .tabbar button.active .spr { animation: navpop .5s var(--spring); }
+/* 테마를 바꿀 때 색이 0.4초에 걸쳐 넘어감 */
+.theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {
+  transition: background-color .4s var(--ease), border-color .4s var(--ease), color .3s var(--ease), fill .3s, box-shadow .4s !important;
+}
+/* 움직임 줄이기 · OS 설정이면 모두 끔 */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) { .view.enter * { animation: none !important; } }
+
+/* ---------- 픽셀 아이콘 (16px 그림, theme.js 가 --sp-* 를 기기 배율의 정수배로) ---------- */
+.spr { image-rendering: pixelated; image-rendering: crisp-edges; flex: none; display: inline-block; width: var(--sp-md, 24px); height: var(--sp-md, 24px); }
+.spr-sm { width: var(--sp-sm, 16px); height: var(--sp-sm, 16px); }
+.spr-lg { width: var(--sp-lg, 32px); height: var(--sp-lg, 32px); }
+.spr-xl { width: var(--sp-xl, 48px); height: var(--sp-xl, 48px); }
+.spr-xxl { width: var(--sp-xxl, 64px); height: var(--sp-xxl, 64px); }
+html.line-icons .spr:not(.always) { display: none !important; }
+/* 픽셀 Claude(clawd.png) 도 정수배 — 예전 30px·28px 은 16 의 배수가 아니라 픽셀 굵기가 들쭉날쭉했다 */
+.clawd { width: var(--clawd-w, 32px); }
+.tabbar .clawd.tab-emoji, .row-icon .clawd.row-emoji, .tile-ic .clawd, .hc-mascot .clawd { width: var(--clawd-w, 32px); }
+.clawd-walker .clawd { width: var(--sp-md, 24px); }
+
+/* 탭 막대: 픽셀 아이콘 (선 아이콘은 line-icons 일 때만). Claude 는 픽셀 Claude 그대로 */
+.tabbar .tab-icon > .spr { width: var(--sp-md, 24px); height: var(--sp-md, 24px); margin: 2px 0 1px; }
+html:not(.line-icons) .tabbar .tab-icon:has(> .spr) > svg.ic { display: none; }
+.tabbar button:not(.active) .tab-icon > .spr { filter: saturate(.7); opacity: .8; transition: filter .2s, opacity .2s; }
+html.line-icons .tabbar .clawd.tab-emoji { display: none; }
+html.line-icons .tabbar .tab-icon:has(.clawd) > svg.ic { display: block; }
+
+/* 그림 아이콘을 CSS 로: 줄·타일·빈 화면의 선 아이콘(svg) 대신 그 자리에 16px 그림. data-spr 에 이름 (sprites.js 가 붙임) */
+html:not(.line-icons) [data-spr] > svg.ic { display: none; }
+html:not(.line-icons) [data-spr]::before {
+  content: ""; width: var(--sp-md, 24px); height: var(--sp-md, 24px); flex: none;
+  background: var(--spr-img) center / 100% 100% no-repeat; image-rendering: pixelated; image-rendering: crisp-edges;
+}
+html:not(.line-icons) .row-icon[data-spr], html:not(.line-icons) .tile-ic[data-spr] { background: transparent; }
+html:not(.line-icons) .big-icon[data-spr] { background: color-mix(in oklab, var(--accent) 8%, transparent); }
+html:not(.line-icons) .big-icon[data-spr]::before { width: var(--sp-xl, 48px); height: var(--sp-xl, 48px); }
+html:not(.line-icons) .empty-ic[data-spr] { display: grid; place-items: center; }
+html:not(.line-icons) .empty-ic[data-spr]::before { width: var(--sp-md, 24px); height: var(--sp-md, 24px); }
+html:not(.line-icons) .tile-ic[data-spr]::before { width: var(--sp-lg, 32px); height: var(--sp-lg, 32px); }
+/* 묶음 머리의 작은 그림 (더보기 · 화면 꾸미기) */
+html:not(.line-icons) .section-head[data-spr] > span:first-child::before { display: none; }
+html:not(.line-icons) .section-head[data-spr]::before { width: var(--sp-sm, 16px); height: var(--sp-sm, 16px); margin-right: -2px; }
+
+/* ---------- 배경 그림 (theme.js 가 html.has-bg + --bg-image/--bg-dim/--bg-blur) ----------
+   맨 아래에 그림, 그 위를 바탕색으로 덮어(어둡게·밝게) 글자가 읽히게. 카드는 그대로 위에 뜨고 막대·사이드바는 반투명 유리처럼 */
+html.has-bg { background: var(--paper, var(--bg)); }
+html.has-bg body { background: transparent; }
+html.has-bg::before {
+  content: ""; position: fixed; inset: calc(var(--bg-blur, 0px) * -2); z-index: -2; pointer-events: none;
+  background: var(--bg-image) center / cover no-repeat; filter: blur(var(--bg-blur, 0px));
+}
+html.has-bg::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--paper, var(--bg)); opacity: var(--bg-dim, .55);
+}
+html.has-bg body::before { opacity: .35; }
+html.has-bg :is(.topbar, .tabbar, .player) { background: color-mix(in oklab, var(--bg) 62%, transparent); }
+html.has-bg .views.split .view[data-view="claude-list"] { background: color-mix(in oklab, var(--bg) 70%, transparent); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); }
+html.has-bg .view.dragging { background: var(--bg); }
+
+/* data-spr 이름 → 그림 (js/sprites.js) */
+[data-spr="ai"] { --spr-img: url(/sprites/ai.png); }
+[data-spr="bell"] { --spr-img: url(/sprites/bell.png); }
+[data-spr="chart"] { --spr-img: url(/sprites/chart.png); }
+[data-spr="claude"] { --spr-img: url(/sprites/claude.png); }
+[data-spr="coffee"] { --spr-img: url(/sprites/coffee.png); }
+[data-spr="empty"] { --spr-img: url(/sprites/empty.png); }
+[data-spr="folder"] { --spr-img: url(/sprites/folder.png); }
+[data-spr="home"] { --spr-img: url(/sprites/home.png); }
+[data-spr="keyboard"] { --spr-img: url(/sprites/keyboard.png); }
+[data-spr="laptop"] { --spr-img: url(/sprites/laptop.png); }
+[data-spr="link"] { --spr-img: url(/sprites/link.png); }
+[data-spr="logo"] { --spr-img: url(/sprites/logo.png); }
+[data-spr="moon"] { --spr-img: url(/sprites/moon.png); }
+[data-spr="more"] { --spr-img: url(/sprites/more.png); }
+[data-spr="news"] { --spr-img: url(/sprites/news.png); }
+[data-spr="note"] { --spr-img: url(/sprites/note.png); }
+[data-spr="palette"] { --spr-img: url(/sprites/palette.png); }
+[data-spr="pc"] { --spr-img: url(/sprites/pc.png); }
+[data-spr="phone"] { --spr-img: url(/sprites/phone.png); }
+[data-spr="rocket"] { --spr-img: url(/sprites/rocket.png); }
+[data-spr="schedule"] { --spr-img: url(/sprites/schedule.png); }
+[data-spr="settings"] { --spr-img: url(/sprites/settings.png); }
+[data-spr="sun"] { --spr-img: url(/sprites/sun.png); }
+[data-spr="tasks"] { --spr-img: url(/sprites/tasks.png); }

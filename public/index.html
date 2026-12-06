@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Workdeck">
+  <meta name="format-detection" content="telephone=no">
+  <title>Workdeck</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/css/planner.css">
+  <link rel="stylesheet" href="/css/home-hero.css">
+  <link rel="stylesheet" href="/css/claude-list.css">
+  <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/themes.css">
+  <link rel="stylesheet" href="/css/sidebar.css">
+  <link rel="stylesheet" href="/css/palette.css">
+  <link rel="stylesheet" href="/css/viewer.css">
+  <link rel="stylesheet" href="/css/workdeck.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.4-5.1A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5M13 15h4"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8.5"/><path d="M6.6 6.6a7.6 7.6 0 1 0 10.8 0"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5"/><path d="M4 3.5v5h5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M17.5 6.5l-11 11M6.5 6.5l11 11"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M8.5 20.5h7M12 16.5v4"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.3 11.7 8.7-8.7M16.5 6.5l3 3M13.8 9.2l2 2"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9.5 20.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5h3.5M16 16.5l4.5-4.5L16 7.5M20.5 12H9.5"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 14H11l-1 7.5L19.5 10H13z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4.2L19.5 8.7a2.1 2.1 0 0 0 0-3l-1.2-1.2a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="m13.5 6.5 4 4"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/></symbol>
+      <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 4.5V8M9 13v2M15 13v2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M6.5 10.5 12 16l5.5-5.5M4.5 20h15"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+      <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="7.5" r="2"/><path d="M6.5 7.5v9M17.5 9.5c0 4.5-6.5 3.5-10 7.2"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.8 7.5-9.5V6z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13 7.5 5h9L19 13"/><circle cx="7" cy="16.5" r=".6"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 8H7l2-3h6l2 3h2.5A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-9A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.5v15l12-7.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-play-fill" viewBox="0 0 24 24"><path d="M8 5.2v13.6l11-6.8z" fill="currentColor"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19M16 3l3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5M8 21l-3-3 3-3"/></symbol>
+      <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19M16 3l3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5M8 21l-3-3 3-3"/><path d="M11 10.5l1.5-1v5.5"/></symbol>
+      <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5v13L9 12z"/></symbol>
+      <symbol id="i-skip-next" viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5.5v13L15 12z"/></symbol>
+      <symbol id="i-memory" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10M11 7v10M15 7v10M5 17v3M19 17v3"/></symbol>
+      <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6.5 14h11"/></symbol>
+      <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4M11 8.5v5M8.5 11h5"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6.5"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+      <symbol id="i-snippet" viewBox="0 0 24 24"><path d="M7 4.5h10A2.5 2.5 0 0 1 19.5 7v13l-3.5-2-4 2-4-2-3.5 2V7A2.5 2.5 0 0 1 7 4.5z"/><path d="M8.5 9.5h7M8.5 13h4.5"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
+      <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="9" cy="12" r="2.6"/><circle cx="15.5" cy="12" r="2.6"/><path d="M5 17.5v2M8 17.5v2M11 17.5v2"/></symbol>
+      <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="6" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8" rx="1"/></symbol>
+      <symbol id="i-slash" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m14.5 7.5-5 9"/></symbol>
+      <symbol id="i-news" viewBox="0 0 24 24"><path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v12.5a2 2 0 0 0 2 2H6.5A2.5 2.5 0 0 1 4 18V5.5a1 1 0 0 1 1-1z"/><path d="M18 9h2.5v9.5a2 2 0 0 1-2 2M7.5 8.5h7M7.5 12h7M7.5 15.5h4"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".7" fill="currentColor"/><circle cx="12" cy="14.5" r=".7" fill="currentColor"/><circle cx="15.5" cy="14.5" r=".7" fill="currentColor"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9.5L14 21H7.5A2.5 2.5 0 0 1 5 18.5z"/><path d="M19 15h-3a2 2 0 0 0-2 2v4M8.5 8h7M8.5 11.5h5"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.4-2l-.3-.9c-.4-1.1.4-2.1 1.5-2.1h2.2a3.7 3.7 0 0 0 3.7-3.7C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="7.8" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></symbol>
+      <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6.5A2.5 2.5 0 1 0 6.5 9H9zM9 9h6v6H9zM15 6.5A2.5 2.5 0 1 1 17.5 9H15zM9 17.5A2.5 2.5 0 1 1 6.5 15H9zM15 17.5a2.5 2.5 0 1 0 2.5-2.5H15z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 18.5h19"/></symbol>
+      <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><path d="M6 10v4M9.5 10v4"/></symbol>
+      <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 9h12v5.5A4.5 4.5 0 0 1 11.5 19h-3A4.5 4.5 0 0 1 4 14.5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5"/></symbol>
+      <symbol id="i-display-off" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20M3 3l18 18"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- 로그인 -->
+  <!-- PC 에 닿지 않을 때 (부팅 중·꺼짐) -->
+  <div id="offline" class="login offline hidden">
+   <div class="offline-box">
+    <div class="offline-icon"><svg class="ic"><use href="#i-monitor"/></svg></div>
+    <h1 class="login-title">컴퓨터에 연결하는 중</h1>
+    <p class="login-sub">컴퓨터가 잠들었거나 꺼져 있을 수 있습니다.<br>폰의 Tailscale 이 켜져 있는지도 확인하세요.</p>
+    <div class="offline-status"><span class="spinner"></span><span id="offline-msg">다시 연결하는 중…</span></div>
+    <button id="offline-retry" class="btn soft">지금 다시 시도</button>
+    <button class="btn ghost" data-guide>연결 방법 보기</button>
+   </div>
+  </div>
+
+  <div id="login" class="login hidden">
+    <div class="login-inner">
+      <img class="brand" src="/icon.svg" alt="">
+      <h1>Workdeck</h1>
+      <p class="login-sub">내 컴퓨터의 Claude 를 어디서나</p>
+      <div id="setup" class="login-form login-pair hidden">
+        <p class="hint">처음 연결하는 기기예요. 컴퓨터 화면의 QR 을 찍어 연결하세요.</p>
+        <ol>
+          <li>컴퓨터에서 <b>Workdeck</b> 을 열고 <b>더보기 → 폰 연결 (QR)</b> 을 눌러요 (설치가 끝나면 저절로 열려요).</li>
+          <li>폰 <b>카메라</b>로 컴퓨터 화면의 QR 을 찍고, 뜨는 알림을 눌러요.</li>
+          <li>컴퓨터에서 <b>허용</b> 을 누르면 이 폰에서 패스키(Face ID)를 만들어요.</li>
+        </ol>
+      </div>
+      <div id="signin" class="login-form hidden">
+        <button id="btn-login" class="btn primary lg wide"><svg class="ic"><use href="#i-key"/></svg>패스키로 로그인</button>
+        <p class="hint">Face ID 로 등록된 기기만 들어올 수 있습니다. 새 기기는 컴퓨터의 <b>폰 연결 (QR)</b> 화면에서 QR 을 찍어 추가하세요.</p>
+      </div>
+      <p id="login-error" class="login-error"></p>
+      <button class="btn ghost wide login-guide" data-guide><svg class="ic"><use href="#i-shield"/></svg>Tailscale 연결 방법</button>
+      <p class="hint login-help">처음이세요? 연결하고 나면 <b>시작 도우미</b>가 Claude 설치·로그인, 알림 켜기처럼 남은 준비를 버튼 하나씩으로 도와드려요.</p>
+    </div>
+  </div>
+
+  <!-- 앱 -->
+  <div id="app" class="app hidden">
+    <!-- 넓은 화면(1000px 이상) 사이드바 (js/sidebar.js 가 탭 버튼을 탭 막대에서 만들어 넣는다) -->
+    <aside class="sidebar" aria-label="화면">
+      <div class="side-brand">
+        <img class="spr spr-lg always" src="/sprites/logo.png" alt="">
+        <div class="brand-text"><div class="brand-name">Workdeck</div><div class="brand-host" id="brand-host"></div></div>
+        <button id="side-toggle" class="icon-btn side-toggle" aria-label="사이드바 접기" data-key-title="사이드바 접기" data-key-for="sidebar"><svg class="ic"><use href="#i-sidebar"/></svg></button>
+      </div>
+      <button id="btn-palette" class="side-search" data-key-title="검색·명령" data-key-for="palette"><svg class="ic"><use href="#i-search"/></svg><span class="nav-label">검색·명령</span><kbd data-key="palette"></kbd></button>
+      <nav class="side-nav"><span class="side-ind"></span></nav>
+      <div class="side-foot">
+        <div id="side-now" class="side-now"></div>
+        <button class="side-settings" data-push="appearance" title="화면 꾸미기"><span class="nav-ic"><img class="spr spr-md" src="/sprites/palette.png" alt=""><svg class="ic"><use href="#i-palette"/></svg></span><span class="nav-label">화면 꾸미기</span></button>
+        <div class="side-conn" title="실시간 연결"><span class="conn side-conn-dot"></span><span id="conn-label" class="nav-label">연결 중</span></div>
+      </div>
+      <div class="side-rz" aria-hidden="true"></div>
+    </aside>
+    <header class="topbar">
+      <button id="nav-back" class="nav-back hidden" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="titles">
+        <div id="nav-title" class="nav-title"></div>
+        <div id="nav-sub" class="nav-sub"></div>
+      </div>
+      <div id="nav-actions" class="nav-actions"></div>
+      <button id="btn-search" class="icon-btn top-search" aria-label="검색·명령"><svg class="ic"><use href="#i-search"/></svg></button>
+      <span id="conn" class="conn" title="실시간 연결"></span>
+    </header>
+
+    <div id="offline-bar" class="offline-bar hidden"><span class="spinner"></span>컴퓨터 연결이 끊겼습니다 · 다시 연결하는 중</div>
+    <main class="views">
+      <!-- 홈 · 일정 · 노트 (js/home.js, js/planner.js, js/notes.js) -->
+      <section class="view" data-view="home">
+        <div class="scroll pad home-pad"><div id="home" class="home"></div></div>
+      </section>
+      <section class="view" data-view="plan">
+        <div class="scroll pad plan-pad"><div id="plan" class="plan"></div></div>
+      </section>
+      <section class="view" data-view="plan-edit">
+        <div class="scroll pad"><div id="plan-edit"></div></div>
+      </section>
+      <section class="view" data-view="notes">
+        <div class="scroll pad notes-pad">
+          <label class="search">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input id="notes-search" type="search" placeholder="노트 검색" autocomplete="off">
+          </label>
+          <div id="notes"></div>
+          <div class="fab-space"></div>
+        </div>
+        <button id="btn-new-note" class="fab"><svg class="ic"><use href="#i-plus"/></svg>새 노트</button>
+      </section>
+      <section class="view" data-view="note-edit">
+        <div class="scroll pad note-edit-pad"><div id="note-edit"></div></div>
+      </section>
+      <!-- Claude: 세션 목록 -->
+      <section class="view" data-view="claude-list">
+        <div class="scroll pad">
+          <div id="plan-strip"></div>
+          <label class="search">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input id="session-search" type="search" placeholder="세션 검색" autocomplete="off">
+          </label>
+          <div id="claude-folders" class="folder-filter hidden" role="toolbar" aria-label="폴더로 거르기"></div>
+          <div id="setup-banner"></div>
+          <div id="approvals"></div>
+          <div id="pinned-head" class="section-head hidden"><span>즐겨찾기</span></div>
+          <div id="pinned-list" class="group hidden"></div>
+          <div class="section-head"><span>최근 세션</span></div>
+          <div id="recent-list" class="group"></div>
+          <button id="recent-more" class="btn ghost wide more-btn hidden">더 보기</button>
+          <div class="fab-space"></div>
+        </div>
+        <button id="btn-new-session" class="fab"><svg class="ic"><use href="#i-plus"/></svg>새 세션</button>
+      </section>
+
+      <!-- Claude: 대화 -->
+      <section class="view" data-view="claude-chat">
+        <div id="chat-banner"></div>
+        <div id="chat" class="chat scroll"></div>
+        <div class="composer-wrap">
+          <button id="btn-bottom" class="to-bottom hidden" aria-label="맨 아래로"><svg class="ic"><use href="#i-chevron"/></svg></button>
+          <div class="composer-tools">
+            <button id="btn-model" class="chip"></button>
+            <button id="btn-cwd" class="chip"></button>
+            <button id="btn-snippets" class="chip"><svg class="ic"><use href="#i-snippet"/></svg><span>프롬프트</span></button>
+            <button id="btn-slash" class="chip"><svg class="ic"><use href="#i-slash"/></svg><span>명령</span></button>
+          </div>
+          <div id="slash-pop" class="slash-pop hidden"></div>
+          <div id="attach-tray" class="attach-tray"></div>
+          <div id="emo-preview" class="emo-preview hidden"></div>
+          <div class="composer">
+            <button id="btn-attach" class="attach-btn" aria-label="파일 첨부"><svg class="ic"><use href="#i-plus"/></svg></button>
+            <input id="attach-input" type="file" multiple hidden>
+            <textarea id="prompt" rows="1" placeholder="Claude 에게 메시지"></textarea>
+            <button id="btn-emo" class="emo-btn" aria-label="이모티콘"><svg class="ic"><use href="#i-smile"/></svg></button>
+            <button id="btn-stop" class="send stop hidden" aria-label="중단"><svg class="ic"><use href="#i-stop"/></svg></button>
+            <button id="btn-send" class="send" aria-label="보내기"><svg class="ic"><use href="#i-arrow-up"/></svg></button>
+          </div>
+          <div id="emo-panel" class="emo-panel hidden"></div>
+        </div>
+      </section>
+
+      <!-- 상태 (js/pc.js — Windows·macOS) -->
+      <section class="view" data-view="status">
+        <div class="scroll pad">
+          <div id="hero" class="hero"></div>
+          <div class="gauges">
+            <div id="g-cpu" class="gauge-card"></div>
+            <div id="g-mem" class="gauge-card"></div>
+          </div>
+          <div id="gpu-head" class="section-head hidden"><span>그래픽카드</span></div>
+          <div id="gpus" class="group"></div>
+          <div id="battery-head" class="section-head hidden"><span>배터리</span></div>
+          <div id="battery" class="group"></div>
+          <div class="section-head"><span>디스크</span></div>
+          <div id="disks" class="group"></div>
+          <div class="section-head"><span>깨어 있기</span></div>
+          <div id="keep-awake" class="group"></div>
+          <div class="section-head"><span>전원</span></div>
+          <div class="power-grid">
+            <button class="power" data-power="lock"><svg class="ic"><use href="#i-lock"/></svg><span>잠금</span></button>
+            <button class="power" data-power="displaysleep"><svg class="ic"><use href="#i-display-off"/></svg><span>화면 끄기</span></button>
+            <button class="power" data-power="sleep"><svg class="ic"><use href="#i-moon"/></svg><span>잠자기</span></button>
+            <button class="power danger" data-power="restart"><svg class="ic"><use href="#i-restart"/></svg><span>재시작</span></button>
+            <button class="power danger" data-power="shutdown"><svg class="ic"><use href="#i-power"/></svg><span>종료</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 더보기 -->
+      <section class="view" data-view="more">
+        <div class="scroll pad">
+          <div class="group">
+            <button class="row nav has-icon" data-push="setup">
+              <span class="row-icon accent"><svg class="ic"><use href="#i-check"/></svg></span>
+              <span class="row-main"><span class="row-title">시작 도우미</span><span id="setup-sub" class="row-sub">Claude 설치·로그인, 연결, 알림 준비 상태</span></span>
+              <span id="setup-badge" class="badge hidden"></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="section-head"><span>연결</span></div>
+          <div class="group">
+            <a class="row nav has-icon hidden" id="pair-admin-row" href="/pair-admin" target="_blank" rel="noopener">
+              <span class="row-icon accent"><svg class="ic"><use href="#i-plus"/></svg></span>
+              <span class="row-main"><span class="row-title">폰 연결 (QR)</span><span class="row-sub">아이폰·다른 기기를 이 컴퓨터에 연결</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </a>
+            <button class="row nav has-icon" data-push="tailscale">
+              <span class="row-icon blue"><svg class="ic"><use href="#i-shield"/></svg></span>
+              <span class="row-main"><span class="row-title">Tailscale 연결 방법</span><span class="row-sub">컴퓨터·폰 연결 순서, 지금 연결 상태 확인, 문제 해결</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+            <button class="row nav has-icon" data-push="devices">
+              <span class="row-icon green"><svg class="ic"><use href="#i-key"/></svg></span>
+              <span class="row-main"><span class="row-title">등록된 기기</span><span class="row-sub">패스키 추가, 분실 기기 차단</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="section-head"><span>파일</span></div>
+          <div class="group">
+            <button class="row nav has-icon" data-push="share">
+              <span class="row-icon amber"><svg class="ic"><use href="#i-share"/></svg></span>
+              <span class="row-main"><span class="row-title">공유 폴더</span><span class="row-sub">Claude 가 보낸 이미지·영상·문서 보기, 폰에서 올리기</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="section-head"><span>알림</span></div>
+          <div id="push-settings" class="group"></div>
+          <div class="group">
+            <button class="row nav has-icon" data-push="sounds">
+              <span class="row-icon amber"><svg class="ic"><use href="#i-volume"/></svg></span>
+              <span class="row-main"><span class="row-title">알림 소리</span><span class="row-sub">Claude 가 끝내거나 물어보면 이 기기에서 소리로</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="section-head"><span>화면</span></div>
+          <div class="group">
+            <button class="row nav has-icon" data-push="appearance">
+              <span class="row-icon violet"><svg class="ic"><use href="#i-moon"/></svg></span>
+              <span class="row-main"><span class="row-title">화면 꾸미기</span><span class="row-sub">테마·강조 색·배경 그림·글자 크기·아이콘·탭 구성</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+            <button class="row nav has-icon" data-push="shortcuts">
+              <span class="row-icon blue"><svg class="ic"><use href="#i-keyboard"/></svg></span>
+              <span class="row-main"><span class="row-title">단축키</span><span class="row-sub">PC·맥 키보드로 탭 이동·검색·새 세션</span></span>
+              <svg class="ic chev"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="section-head"><span>정보</span></div>
+          <div class="group" id="about-info">
+            <div class="row has-icon">
+              <span class="row-icon accent"><svg class="ic"><use href="#i-info"/></svg></span>
+              <span class="row-main"><span class="row-title">Workdeck</span><span id="about-version" class="row-sub">버전 확인 중…</span></span>
+            </div>
+            <!-- 자동 업데이트가 "새 버전" 줄을 여기에 넣는다 -->
+            <div id="update-slot"></div>
+          </div>
+          <div class="group">
+            <button id="btn-logout" class="row nav has-icon">
+              <span class="row-icon red"><svg class="ic"><use href="#i-logout"/></svg></span>
+              <span class="row-main"><span class="row-title danger-text">로그아웃</span></span>
+            </button>
+          </div>
+          <p id="about" class="footnote"></p>
+        </div>
+      </section>
+
+      <!-- 화면 꾸미기 (js/appearance.js) -->
+      <section class="view" data-view="appearance">
+        <div class="scroll pad"><div id="appearance" class="appearance"></div></div>
+      </section>
+      <!-- 알림 소리 (js/sounds.js) · 단축키 (js/keys.js) -->
+      <section class="view" data-view="sounds">
+        <div class="scroll pad"><div id="sounds" class="appearance"></div></div>
+      </section>
+      <section class="view" data-view="shortcuts">
+        <div class="scroll pad"><div id="shortcuts" class="appearance"></div></div>
+      </section>
+
+      <!-- Claude 사용량 -->
+      <section class="view" data-view="usage">
+        <div class="scroll pad"><div id="usage" class="usage"></div></div>
+      </section>
+
+      <!-- 맞춤 뉴스 (js/news.js) -->
+      <section class="view" data-view="news">
+        <div class="scroll pad"><div id="news" class="news"></div></div>
+      </section>
+      <section class="view" data-view="news-article">
+        <div class="scroll pad"><div id="news-article" class="news-article"></div></div>
+      </section>
+      <!-- 공유 폴더 -->
+      <section class="view" data-view="share">
+        <div class="scroll pad">
+          <div id="share-filter" class="segmented share-filter"></div>
+          <div id="share-progress" class="share-progress hidden"><i></i></div>
+          <div id="share-grid" class="share-grid"></div>
+          <div id="share-empty" class="empty-state hidden">
+            <div class="big-icon"><svg class="ic"><use href="#i-share"/></svg></div>
+            <h2>공유 파일이 없습니다</h2>
+            <p>Claude 에게 "결과를 폰으로 공유해줘" 라고 하거나, 오른쪽 위 + 로 올려 보세요</p>
+          </div>
+          <p id="share-dir" class="footnote"></p>
+        </div>
+        <input id="share-input" type="file" multiple hidden>
+      </section>
+
+      <!-- 시작 도우미 (js/setup.js) — 나중에 앱 안 온보딩 팝업이 같은 API 를 쓴다 -->
+      <section class="view" data-view="setup">
+        <div class="scroll pad"><div id="setup-guide" class="setup"></div></div>
+      </section>
+
+      <!-- Tailscale 연결 방법 (js/tailscale.js) -->
+      <section class="view" data-view="tailscale">
+        <div class="scroll pad"><div id="tailscale" class="guide"></div></div>
+      </section>
+
+      <!-- 기기 -->
+      <section class="view" data-view="devices">
+        <div class="scroll pad">
+          <div id="devices" class="group"></div>
+          <button id="btn-add-device" class="btn wide"><svg class="ic"><use href="#i-plus"/></svg>이 기기로 패스키 추가</button>
+          <p class="footnote">기기를 삭제하면 모든 로그인 세션이 끊기고 지금 기기만 다시 로그인됩니다.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 미니 음악 재생기 (js/player.js) — 화면을 옮겨도 계속 재생 -->
+    <div id="player" class="player hidden">
+      <input id="player-seek" class="player-seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div class="player-row">
+        <span class="player-art"><svg class="ic"><use href="#i-music"/></svg></span>
+        <div class="player-text"><div id="player-title" class="player-title"></div><div id="player-time" class="player-time">0:00</div></div>
+        <button id="player-repeat" class="icon-btn player-repeat" aria-label="반복"><svg class="ic"><use href="#i-repeat"/></svg></button>
+        <button id="player-prev" class="icon-btn" aria-label="이전 곡"><svg class="ic"><use href="#i-skip-back"/></svg></button>
+        <button id="player-play" class="icon-btn player-play" aria-label="재생/일시정지"><svg class="ic"><use href="#i-play-fill"/></svg></button>
+        <button id="player-next" class="icon-btn" aria-label="다음 곡"><svg class="ic"><use href="#i-skip-next"/></svg></button>
+        <button id="player-close" class="icon-btn" aria-label="재생 끄기"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+
+    <!-- 탭 막대: 픽셀 아이콘(img.spr) + 선 아이콘(svg, 화면 꾸미기 › 아이콘 '선'). Claude 는 픽셀 Claude(js/mascot.js) -->
+    <nav class="tabbar">
+      <button data-tab="home" class="active"><span class="tab-icon"><img class="spr" src="/sprites/home.png" alt=""><svg class="ic"><use href="#i-home"/></svg></span><span>홈</span></button>
+      <button data-tab="claude"><span class="tab-icon"><svg class="ic"><use href="#i-spark"/></svg><span id="tab-badge" class="badge hidden"></span></span><span>Claude</span></button>
+      <button data-tab="plan"><span class="tab-icon"><img class="spr" src="/sprites/schedule.png" alt=""><svg class="ic"><use href="#i-calendar"/></svg></span><span>일정</span></button>
+      <button data-tab="notes"><span class="tab-icon"><img class="spr" src="/sprites/note.png" alt=""><svg class="ic"><use href="#i-note"/></svg></span><span>노트</span></button>
+      <button data-tab="news"><span class="tab-icon"><img class="spr" src="/sprites/news.png" alt=""><svg class="ic"><use href="#i-news"/></svg></span><span>뉴스</span></button>
+      <button data-tab="status"><span class="tab-icon"><img class="spr" src="/sprites/pc.png" alt=""><svg class="ic"><use href="#i-activity"/></svg></span><span>상태</span></button>
+      <button data-tab="more"><span class="tab-icon"><img class="spr" src="/sprites/more.png" alt=""><svg class="ic"><use href="#i-grid"/></svg></span><span>더보기</span></button>
+    </nav>
+  </div>
+
+  <!-- 공유 파일 뷰어 (전체 화면) -->
+  <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true">
+    <div class="viewer-bar">
+      <button id="viewer-close" class="icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+      <div class="viewer-head"><div id="viewer-title" class="viewer-title"></div><div id="viewer-sub" class="viewer-sub"></div></div>
+      <button id="viewer-copy" class="icon-btn" aria-label="이름 복사"><svg class="ic"><use href="#i-copy"/></svg></button>
+    </div>
+    <div class="viewer-stage">
+      <div id="viewer-body" class="viewer-body"></div>
+      <!-- 묶음 사진(카톡처럼): 양옆 화살표 · n/N · 아래 썸네일 줄 · 모아 보기 (js/share.js) -->
+      <button id="viewer-aprev" class="viewer-arrow prev hidden" aria-label="이전 사진"><svg class="ic"><use href="#i-back"/></svg></button>
+      <button id="viewer-anext" class="viewer-arrow next hidden" aria-label="다음 사진"><svg class="ic"><use href="#i-chevron"/></svg></button>
+      <div id="viewer-count" class="viewer-count hidden"></div>
+      <div id="viewer-thumbs" class="viewer-thumbs hidden"></div>
+      <div id="viewer-grid" class="viewer-grid hidden"></div>
+    </div>
+    <div class="viewer-tools">
+      <button id="viewer-gridbtn" class="icon-btn album-only hidden" aria-label="모아 보기" title="모아 보기"><svg class="ic"><use href="#i-grid"/></svg></button>
+      <button id="viewer-zoomout" class="icon-btn img-only desk-only" aria-label="축소" title="축소"><svg class="ic"><use href="#i-minus"/></svg></button>
+      <button id="viewer-zoomin" class="icon-btn img-only desk-only" aria-label="확대" title="확대"><svg class="ic"><use href="#i-plus"/></svg></button>
+      <button id="viewer-fit" class="icon-btn img-only desk-only" aria-label="화면에 맞추기" title="화면에 맞추기"><svg class="ic"><use href="#i-expand"/></svg></button>
+      <button id="viewer-rotate" class="icon-btn img-only" aria-label="돌리기" title="돌리기"><svg class="ic"><use href="#i-rotate"/></svg></button>
+      <span class="viewer-tools-gap"></span>
+      <button id="viewer-prev" class="icon-btn" aria-label="이전"><svg class="ic"><use href="#i-back"/></svg></button>
+      <button id="viewer-download" class="icon-btn" aria-label="내려받기"><svg class="ic"><use href="#i-download"/></svg></button>
+      <button id="viewer-delete" class="icon-btn danger" aria-label="삭제"><svg class="ic"><use href="#i-trash"/></svg></button>
+      <button id="viewer-next" class="icon-btn" aria-label="다음"><svg class="ic"><use href="#i-chevron"/></svg></button>
+    </div>
+  </div>
+
+  <!-- 검색·명령 팔레트 (Ctrl+K, js/palette.js) -->
+  <div id="palette" class="palette hidden" role="dialog" aria-modal="true" aria-label="검색·명령">
+    <div class="palette-box">
+      <div class="palette-input"><svg class="ic"><use href="#i-search"/></svg><input id="palette-q" type="search" placeholder="화면·명령·Claude 세션 찾기" autocomplete="off" spellcheck="false" enterkeyhint="go"><kbd class="pal-esc">Esc</kbd><button id="palette-x" class="icon-btn pal-close" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+      <div id="palette-list" class="palette-list" role="listbox"></div>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd data-key="palette"></kbd> 언제든</span></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/vendor/simplewebauthn.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

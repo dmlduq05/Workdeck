@@ -1,0 +1,65 @@
+/* 사진·파일 뷰어 — 묶음 사진은 카카오톡 사진 보기처럼 (js/share.js renderAlbum · toggleGrid · downloadMenu)
+   양옆 동그란 화살표 · 가운데 아래 n/N · 맨 아래 썸네일 줄(고른 것 노란 테두리) · 모아 보기 격자 · 저장 메뉴 */
+.viewer-stage { position: relative; flex: 1; min-height: 0; display: flex; }
+.viewer-stage > .viewer-body { flex: 1; min-width: 0; }
+
+.viewer-arrow {
+  position: absolute; top: 50%; z-index: 3; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .88); color: #222; border: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35); transition: opacity .15s, transform .15s;
+}
+.viewer-arrow .ic { width: 20px; height: 20px; stroke-width: 2.4; }
+.viewer-arrow.prev { left: 14px; }
+.viewer-arrow.next { right: 14px; }
+.viewer-arrow.next .ic { transform: none; }
+.viewer-arrow:hover { transform: scale(1.06); }
+.viewer-arrow:disabled { opacity: 0; pointer-events: none; }
+
+.viewer-count {
+  position: absolute; left: 50%; bottom: 86px; z-index: 3; transform: translateX(-50%);
+  padding: 5px 12px; border-radius: 999px; background: rgba(30, 32, 38, .78); color: #fff;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.viewer-thumbs {
+  position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; display: flex; gap: 6px; justify-content: safe center;
+  overflow-x: auto; padding: 4px 12px; scrollbar-width: none;
+}
+.viewer-thumbs::-webkit-scrollbar { display: none; }
+.vthumb {
+  flex: none; width: 56px; height: 56px; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden;
+  background: #1b1d22; opacity: .62; transition: opacity .15s, border-color .15s;
+}
+.vthumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.vthumb:hover { opacity: .9; }
+.vthumb.on { border-color: #ffcd00; opacity: 1; }
+/* 확대 중에는 썸네일·숫자를 잠깐 숨겨 사진을 가리지 않게 */
+.viewer-stage:has(.viewer-body.zoomed) :is(.viewer-thumbs, .viewer-count, .viewer-arrow) { opacity: 0; pointer-events: none; }
+
+/* 모아 보기 */
+.viewer-grid {
+  position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 12px; background: rgba(5, 6, 8, .97);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; align-content: start;
+  animation: vgrid-in .18s ease-out;
+}
+@keyframes vgrid-in { from { opacity: 0; } }
+.vgrid-tile { aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: #1b1d22; }
+.vgrid-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vgrid-tile.on { border-color: #ffcd00; }
+
+/* 아래 도구 막대: 왼쪽 = 모아 보기 · 축소 · 확대 · 맞추기 · 돌리기, 오른쪽 = 이전 · 저장 · 삭제 · 다음 */
+.viewer-tools { align-items: center; gap: 2px; }
+.viewer-tools-gap { flex: 1; }
+@media (hover: none), (pointer: coarse) {
+  .viewer-tools .desk-only { display: none; }
+  .viewer-arrow { width: 34px; height: 34px; margin-top: -17px; background: rgba(255, 255, 255, .7); }
+  .viewer-arrow.prev { left: 8px; }
+  .viewer-arrow.next { right: 8px; }
+  .vthumb { width: 48px; height: 48px; }
+  .viewer-count { bottom: 72px; }
+  .viewer-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* 뷰어(z 70) 위에서 연 시트·메뉴·알림은 뷰어보다 위로 (저장 메뉴·삭제 확인·진행 시트) */
+body.viewer-open .sheet-backdrop { z-index: 75; }
+body.viewer-open .ctx-menu { z-index: 76; }
+body.viewer-open .toast { z-index: 77; }
