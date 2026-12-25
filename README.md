@@ -20,12 +20,13 @@
 
 ### macOS
 
-1. [최신 릴리스](https://github.com/dmlduq05/Workdeck/releases/latest)에서 `Workdeck-v….zip` 을 받아 다운로드 폴더에 풀어요.
-2. **터미널**을 열고 아래 한 줄을 붙여 넣어요.
+1. **[Workdeck-mac.zip 받기](https://github.com/dmlduq05/Workdeck/releases/latest/download/Workdeck-mac.zip)** → 더블클릭해 풀면 **Workdeck** 앱이 나와요.
+2. **Workdeck** 더블클릭 → **설치**. 터미널도 관리자 암호도 필요 없어요.
+   - "Apple 이 확인할 수 없음" 으로 막히면 (처음 한 번만): **완료** → 시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 **그래도 열기**
+   - 또는 터미널에 한 줄: `curl -fsSL https://github.com/dmlduq05/Workdeck/releases/latest/download/install-mac.sh | bash`
+3. 끝나면 Workdeck 이 열려요. Claude 설치와 로그인은 앱이 이어서 도와줘요.
 
-   ```bash
-   bash ~/Downloads/Workdeck*/install.sh
-   ```
+제거는 **option 키를 누른 채 Workdeck 열기 → Workdeck 지우기** 에서 해요.
 
 ## 업데이트
 
